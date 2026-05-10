@@ -1,0 +1,8 @@
+# Ignore everything on the Desktop by default
+*
+
+# Only track the project files
+!.gitignore
+!Apex_Log_Explorer.html
+!JS_Design_Patterns_for_Beginners.pdf
+!Salesforce_Apex_for_Beginners.pdf

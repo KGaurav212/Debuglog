@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Apex Debug Log Explorer ☁️ — Salesforce</title>
+<style>
+:root{
+  --sf-blue:#00A1E0;--sf-dark:#032D60;--sf-navy:#1B3A6B;
+  --green:#1B5E20;--lg:#E8F5E9;--mint:#00897B;--lm:#E0F2F1;
+  --orange:#E65100;--lo:#FFF3E0;
+  --red:#C62828;--lr:#FFEBEE;
+  --purple:#6A1B9A;--lp:#F3E5F5;
+  --yellow:#F57F17;--ly:#FFFDE7;
+  --teal:#006064;--lt:#E0F7FA;
+  --pink:#880E4F;--lpink:#FCE4EC;
+  --bg:#EEF2F7;--card:#fff;--border:#DDE3EC;
+  --text:#1A2332;--muted:#5A6B80;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Header ── */
+.hdr{background:linear-gradient(135deg,var(--sf-dark) 0%,#0D47A1 60%,var(--sf-blue) 100%);
+  color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 4px 16px #0006;position:sticky;top:0;z-index:200}
+.hdr-logo{background:#fff;border-radius:12px;width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:900;color:var(--sf-blue);flex-shrink:0;letter-spacing:-1px}
+.hdr h1{font-size:19px;font-weight:700;line-height:1.2}
+.hdr p{font-size:11px;opacity:.75;margin-top:1px}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hdr-badge{background:#fff2;border:1px solid #fff3;border-radius:20px;
+  padding:3px 12px;font-size:11px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;
+  border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;
+  transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--sf-blue);color:#fff}
+.btn-primary:hover{background:var(--sf-dark)}
+.btn-success{background:#2E7D32;color:#fff}
+.btn-success:hover{background:#1B5E20}
+.btn-warning{background:var(--yellow);color:#fff}
+.btn-warning:hover{background:#E65100}
+.btn-outline{background:transparent;border:2px solid #fff9;color:#fff}
+.btn-outline:hover{background:#fff2}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:6px}
+.btn-dark{background:var(--sf-dark);color:#fff}
+.btn-dark:hover{background:#000d2e}
+
+/* ── Upload Page ── */
+#upload-page{padding:28px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.upload-hero{text-align:center;color:var(--sf-dark)}
+.upload-hero h2{font-size:26px;font-weight:800;margin-bottom:6px}
+.upload-hero p{color:var(--muted);font-size:14px}
+.upload-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;width:100%;max-width:880px;align-items:start}
+.upload-card{background:#fff;border-radius:16px;box-shadow:0 2px 12px #0002;border:1px solid var(--border);overflow:hidden}
+.uc-header{padding:12px 16px;font-weight:700;font-size:13px;color:#fff;display:flex;align-items:center;gap:8px}
+.uc-a .uc-header{background:var(--sf-dark)}
+.uc-b .uc-header{background:var(--purple)}
+.drop-zone{border:2.5px dashed var(--border);border-radius:12px;margin:12px;
+  padding:28px 16px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:#FAFBFC}
+.drop-zone:hover,.drop-zone.over{background:#EBF5FF;border-color:var(--sf-blue);transform:scale(1.01)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-icon{font-size:40px;display:block;margin-bottom:8px}
+.dz-title{font-size:14px;font-weight:700;color:var(--sf-dark);margin-bottom:4px}
+.dz-sub{font-size:11px;color:var(--muted)}
+.file-loaded{background:#E8F5E9;border-color:#4CAF50;border-style:solid}
+.file-loaded .dz-icon{font-size:32px}
+.vs-divider{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.vs-circle{background:var(--sf-dark);color:#fff;border-radius:50%;width:42px;height:42px;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;
+  box-shadow:0 2px 8px #0003}
+.vs-line{width:2px;height:40px;background:var(--border)}
+.upload-actions{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:880px}
+.customer-row{display:flex;gap:10px;width:100%;max-width:880px}
+.cust-input{flex:1;padding:10px 16px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:13px;outline:none;background:#fff}
+.cust-input:focus{border-color:var(--sf-blue)}
+.mode-pills{display:flex;gap:8px}
+.mode-pill{padding:8px 18px;border-radius:20px;border:2px solid var(--border);
+  background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .2s}
+.mode-pill.active{border-color:var(--sf-blue);background:var(--sf-blue);color:#fff}
+.sample-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* ── App ── */
+#app-page{display:none;padding:16px 20px;flex-direction:column;gap:16px}
+.app-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.app-toolbar .file-name{font-size:12px;color:var(--muted);background:#fff;
+  border:1px solid var(--border);border-radius:6px;padding:5px 12px}
+.spacer{flex:1}
+
+/* ── Stat Cards ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.stat-card{background:#fff;border-radius:12px;padding:14px 16px;
+  box-shadow:0 2px 8px #0001;border:1px solid var(--border);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px}
+.stat-card.good::before{background:#4CAF50}
+.stat-card.warn::before{background:var(--yellow)}
+.stat-card.danger::before{background:var(--red)}
+.stat-card.info::before{background:var(--sf-blue)}
+.stat-icon{font-size:26px;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:800;color:var(--sf-dark);line-height:1}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.stat-kid{font-size:10px;color:var(--muted);margin-top:5px;font-style:italic;line-height:1.4}
+
+/* ── Kid Banner ── */
+.kid-banner{background:linear-gradient(135deg,#FFFDE7,#FFF8E1);
+  border:2px solid #FFD54F;border-radius:14px;padding:14px 18px;
+  display:flex;align-items:flex-start;gap:12px}
+.kb-face{font-size:38px;flex-shrink:0}
+.kb-content h3{color:#E65100;font-size:14px;font-weight:700;margin-bottom:5px}
+.kb-content p{font-size:12.5px;color:#4E342E;line-height:1.65}
+
+/* ── Limits ── */
+.limits-wrap{background:#fff;border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 8px #0001}
+.limits-header{background:var(--sf-dark);color:#fff;padding:12px 18px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.limits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;padding:14px}
+.lim{background:var(--bg);border-radius:10px;padding:12px}
+.lim-top{display:flex;justify-content:space-between;margin-bottom:6px}
+.lim-name{font-size:11px;font-weight:700;color:var(--sf-dark)}
+.lim-pct{font-size:11px;color:var(--muted);font-family:monospace}
+.bar-bg{background:#DDE3EC;border-radius:5px;height:10px;overflow:hidden}
+.bar{height:100%;border-radius:5px;transition:width .7s}
+.bar.ok{background:linear-gradient(90deg,#4CAF50,#66BB6A)}
+.bar.warn{background:linear-gradient(90deg,#F9A825,#FFD54F)}
+.bar.danger{background:linear-gradient(90deg,var(--red),#EF5350)}
+.lim-kid{font-size:10px;color:var(--muted);margin-top:5px;font-style:italic}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:3px;background:#fff;border-radius:12px;padding:5px;
+  box-shadow:0 2px 8px #0001;border:1px solid var(--border);flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:8px;cursor:pointer;font-size:12px;
+  font-weight:600;color:var(--muted);border:none;background:none;transition:all .2s}
+.tab.active{background:var(--sf-dark);color:#fff}
+.tab:hover:not(.active){background:var(--bg);color:var(--sf-dark)}
+.tc{display:inline-block;background:#E0E7EF;border-radius:10px;padding:1px 7px;
+  font-size:10px;margin-left:3px}
+.tab.active .tc{background:#ffffff33}
+.tab.err-tab.has-errors{color:var(--red)}
+
+/* ── Panel ── */
+.panel{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0001;border:1px solid var(--border);overflow:hidden}
+.ph{background:var(--sf-dark);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:10px}
+.ph h3{font-size:13px;font-weight:700}
+.ph-hint{font-size:11px;opacity:.6;margin-left:6px}
+.pb{overflow:auto;max-height:580px}
+/* timeline body: outer border so first/last row lines show */
+#tlBody{border-top:2px solid #CBD5E1;border-bottom:2px solid #CBD5E1}
+
+/* ── Filter Bar ── */
+.fbar{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center;background:#FAFBFC}
+.fbar input,.fbar select{padding:7px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;background:#fff;outline:none}
+.fbar input:focus,.fbar select:focus{border-color:var(--sf-blue)}
+.fbar input{flex:1;min-width:140px}
+.fbar .fcount{font-size:11px;color:var(--muted);margin-left:auto}
+
+/* ── Timeline ── */
+.tl-row{
+  display:grid;
+  grid-template-columns:92px 152px 1fr 30px;
+  border-bottom:1px solid #CBD5E1;
+  font-size:12px;cursor:pointer;transition:background .1s;
+  min-width:0;
+}
+.tl-row:hover{background:#F0F6FF}
+.tl-row.expanded{background:#FFFDE7}
+/* time column */
+.tl-time{
+  padding:11px 10px 10px;
+  color:var(--muted);
+  font-family:monospace;
+  font-size:10px;
+  border-right:2px solid #CBD5E1;
+  word-break:break-all;
+  line-height:1.4;
+}
+/* badge column — must never overflow into detail */
+.tl-badge{
+  padding:10px 8px;
+  display:flex;
+  align-items:flex-start;
+  border-right:2px solid #CBD5E1;
+  overflow:hidden;
+}
+.evt-tag{
+  border-radius:5px;
+  padding:3px 7px;
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.3px;
+  white-space:normal;       /* allow wrapping so it never overflows */
+  word-break:break-word;
+  line-height:1.4;
+  max-width:136px;          /* hard cap to badge column width */
+  display:inline-block;
+}
+/* detail column — min-width:0 prevents flex/grid blowout */
+.tl-detail{
+  padding:10px 14px;
+  min-width:0;
+  overflow:hidden;
+}
+.tl-main{
+  font-weight:600;
+  color:var(--text);
+  font-size:12px;
+  overflow-wrap:break-word;
+  word-break:break-word;
+  line-height:1.5;
+}
+.tl-kid{
+  font-size:11.5px;
+  color:#4E342E;
+  background:#FFFDE7;
+  border-radius:8px;
+  padding:9px 12px;
+  margin-top:8px;
+  border-left:3px solid #FFD54F;
+  line-height:1.65;
+  overflow-wrap:break-word;
+}
+.tl-meta{font-size:10px;color:#9BA8B5;margin-top:3px}
+/* arrow column */
+.tl-arr{
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding-top:12px;
+  color:var(--muted);
+  font-size:13px;
+  border-left:1px solid #CBD5E1;
+}
+
+.evt-debug{background:#E3F2FD;color:#1565C0}
+.evt-soql{background:#E8F5E9;color:#1B5E20}
+.evt-dml{background:#FFF3E0;color:#BF360C}
+.evt-error{background:#FFEBEE;color:#B71C1C}
+.evt-code{background:#EDE7F6;color:#4527A0}
+.evt-flow{background:#E0F7FA;color:#006064}
+.evt-limit{background:#FFFDE7;color:#827717}
+.evt-trigger{background:#F3E5F5;color:#6A1B9A}
+.evt-callout{background:#FCE4EC;color:#880E4F}
+.evt-batch{background:#E8EAF6;color:#283593}
+.evt-other{background:#ECEFF1;color:#455A64}
+
+/* ── Query / DML items ── */
+.qlist{padding:12px;display:flex;flex-direction:column;gap:10px}
+.qitem{background:var(--bg);border-radius:10px;padding:12px 14px;border-left:4px solid var(--green)}
+.qitem.dml{border-left-color:var(--orange)}
+.qitem.err{border-left-color:var(--red)}
+.qitem.call{border-left-color:var(--pink)}
+.qcode{font-family:monospace;font-size:11.5px;color:#1B5E20;background:#F1F8F1;border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-all}
+.qcode.d{color:#BF360C;background:#FFF8F2}
+.qmeta{font-size:10px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.qtag{background:#fff;border:1px solid var(--border);border-radius:4px;padding:1px 7px;font-size:10px;font-weight:600}
+.qkid{font-size:11px;color:#4E342E;background:#FFFDE7;border-radius:6px;padding:7px 10px;margin-top:6px;border-left:3px solid #FFD54F}
+
+/* ── Error Diagnosis Cards ── */
+.err-card{
+  background:var(--ec-bg, #FFF0F0);
+  border:1px solid var(--ec-border, #EF5350);
+  border-radius:12px;
+  overflow:hidden;
+  transition:box-shadow .2s, border-width .2s;
+}
+.err-card:hover{ box-shadow:0 4px 16px #0002; }
+
+/* Card header row — always visible, clickable */
+.ec-header{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;cursor:pointer;
+  background:rgba(0,0,0,0.03);
+  border-bottom:1px solid var(--ec-border,#EF5350);
+  transition:background .15s;
+}
+.ec-header:hover{ background:rgba(0,0,0,0.07); }
+.ec-icon{ font-size:26px;flex-shrink:0;line-height:1; }
+.ec-head-text{ flex:1;min-width:0; }
+.ec-title{ font-size:14px;font-weight:800;color:#1A2332;line-height:1.3; }
+.ec-meta{ display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center; }
+.ec-badge{
+  border-radius:5px;padding:2px 9px;
+  font-size:10px;font-weight:700;color:#fff;
+  white-space:nowrap;
+}
+.ec-time{ font-size:11px;color:var(--muted);font-family:monospace; }
+.ec-arr{
+  font-size:11px;font-weight:700;color:var(--sf-blue);
+  white-space:nowrap;padding-top:4px;flex-shrink:0;
+}
+
+/* Raw error message — mono, always visible */
+.ec-raw{
+  font-family:monospace;font-size:11.5px;
+  background:#1E1E1E;color:#CE9178;
+  padding:10px 16px;
+  white-space:pre-wrap;word-break:break-all;
+  line-height:1.55;
+  border-bottom:1px solid #333;
+}
+
+/* Expandable body */
+.ec-body{ padding:0 16px 16px; }
+
+.ec-section{ margin-top:14px; }
+.ec-section-title{
+  font-size:12px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.5px;
+  color:var(--sf-dark);margin-bottom:7px;
+  padding-bottom:4px;border-bottom:1px solid var(--border);
+}
+.ec-section-body{
+  font-size:13px;line-height:1.7;color:var(--text);
+  background:#fff;border-radius:8px;padding:11px 14px;
+  border:1px solid var(--border);
+}
+.ec-kid-section .ec-section-body{
+  background:#FFFDE7;border-color:#FFD54F;
+  color:#4E342E;font-size:13px;
+  border-left:4px solid #FFD54F;
+}
+
+/* Fix accordion items */
+.fixes-wrap{ display:flex;flex-direction:column;gap:8px;margin-top:4px; }
+.fix-item{ border:1px solid #C8D8E8;border-radius:8px;overflow:hidden;background:#fff; }
+.fix-header{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;cursor:pointer;
+  background:#F0F6FF;transition:background .15s;
+}
+.fix-header:hover{ background:#DCF0FF; }
+.fix-num{
+  background:var(--sf-dark);color:#fff;
+  border-radius:50%;width:22px;height:22px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;flex-shrink:0;
+}
+.fix-title{ flex:1;font-size:12.5px;font-weight:700;color:var(--sf-dark); }
+.fix-arr{ font-size:13px;color:var(--muted); }
+.fix-body{ padding:12px 14px 14px; }
+.fix-detail{
+  font-size:12.5px;color:var(--text);line-height:1.65;
+  margin-bottom:10px;
+}
+.fix-code{
+  background:#1E1E1E;border-radius:8px;overflow:auto;
+}
+.fix-code pre{
+  font-family:monospace;font-size:11px;color:#D4D4D4;
+  padding:14px 16px;margin:0;
+  white-space:pre;line-height:1.6;
+  overflow-x:auto;
+}
+/* syntax tint inside fix code */
+.fix-code pre{ color:#CE9178; }
+
+/* ── Debug ── */
+.dbrow{border-bottom:1px solid #F0F4F8;padding:9px 14px;display:grid;grid-template-columns:78px 60px 1fr;gap:8px;align-items:start}
+.dbtime{font-size:10px;color:var(--muted);font-family:monospace}
+.dblvl{font-size:9px;font-weight:700;border-radius:4px;padding:2px 5px;text-align:center}
+.lv-DEBUG{background:#E3F2FD;color:#1565C0}
+.lv-INFO{background:#E8F5E9;color:#1B5E20}
+.lv-WARN{background:#FFF3E0;color:#E65100}
+.lv-ERROR{background:#FFEBEE;color:#B71C1C}
+.dbmsg{font-size:11.5px;font-family:monospace;word-break:break-all;line-height:1.5}
+
+/* ── Compare — full redesign ── */
+/* Stat cards row */
+.cmp-stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:10px;
+  padding:14px;
+  border-bottom:2px solid var(--border);
+}
+.cmp-stat-card{
+  background:var(--bg);border-radius:10px;
+  padding:12px 14px;border:1px solid var(--border);
+}
+.csc-metric{font-size:10px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--muted);margin-bottom:8px;}
+.csc-vals{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.csc-col{text-align:center;border-radius:7px;padding:6px 4px;}
+.csc-col.a{background:#E3F2FD;}
+.csc-col.b{background:#F3E5F5;}
+.csc-val{font-size:20px;font-weight:800;line-height:1;}
+.csc-val.a-color{color:var(--sf-dark);}
+.csc-val.b-color{color:var(--purple);}
+.csc-lbl{font-size:9px;font-weight:700;text-transform:uppercase;margin-top:3px;}
+.csc-lbl.a-color{color:var(--sf-dark);}
+.csc-lbl.b-color{color:var(--purple);}
+.csc-winner{
+  text-align:center;margin-top:6px;font-size:10px;font-weight:700;
+  border-radius:5px;padding:3px 0;
+}
+.csc-winner.win-a{background:#E3F2FD;color:var(--sf-dark);}
+.csc-winner.win-b{background:#F3E5F5;color:var(--purple);}
+.csc-winner.win-tie{background:#F5F5F5;color:var(--muted);}
+
+/* Inner compare tab bar */
+.cmp-tabs{
+  display:flex;gap:2px;padding:8px 14px;
+  border-bottom:2px solid var(--border);
+  background:#FAFBFC;flex-wrap:wrap;
+}
+.cmp-tab{
+  padding:6px 14px;border-radius:7px;cursor:pointer;
+  font-size:11px;font-weight:700;color:var(--muted);
+  border:1px solid transparent;background:none;transition:all .2s;
+}
+.cmp-tab.active{background:var(--sf-dark);color:#fff;border-color:var(--sf-dark);}
+.cmp-tab:hover:not(.active){background:var(--bg);color:var(--sf-dark);}
+
+/* Side-by-side panel */
+.cmp-side{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:200px;
+}
+.cmp-pane{overflow:hidden;}
+.cmp-pane:first-child{border-right:3px solid var(--sf-dark);}
+.cmp-pane-hdr{
+  padding:9px 14px;font-size:11px;font-weight:800;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:2px solid var(--border);
+  position:sticky;top:0;z-index:5;
+}
+.cmp-pane-hdr.a{background:#E3F2FD;color:var(--sf-dark);}
+.cmp-pane-hdr.b{background:#F3E5F5;color:var(--purple);}
+.cmp-pane-body{overflow:auto;max-height:480px;}
+
+/* Items inside panes */
+.cmp-item{
+  padding:9px 12px;border-bottom:1px solid #E8EDF5;
+  font-size:11.5px;line-height:1.5;
+}
+.cmp-item:nth-child(even){background:#FAFBFF;}
+.cmp-item .ci-label{
+  font-family:monospace;font-size:10.5px;
+  color:#1B5E20;background:#F1F8F1;
+  border-radius:4px;padding:3px 7px;margin-bottom:4px;
+  white-space:pre-wrap;word-break:break-all;display:block;
+}
+.cmp-item .ci-label.dml{color:#BF360C;background:#FFF8F2;}
+.cmp-item .ci-label.err{color:#B71C1C;background:#FFF5F5;}
+.cmp-item .ci-meta{font-size:10px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;}
+.cmp-item .ci-badge{
+  border-radius:4px;padding:1px 6px;font-size:9.5px;
+  font-weight:700;border:1px solid var(--border);background:#fff;
+}
+.cmp-empty{
+  text-align:center;padding:28px 16px;color:var(--muted);font-size:12px;
+}
+
+/* Verdict banner */
+.cmp-verdict{
+  padding:14px 18px;
+  background:linear-gradient(135deg,#E8F5E9,#E3F2FD);
+  border-top:2px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  font-size:13px;
+}
+.cmp-verdict .vd-icon{font-size:28px;flex-shrink:0;}
+.cmp-verdict .vd-text b{color:var(--sf-dark);}
+
+/* Limits compare table */
+.cmp-limits-table{width:100%;border-collapse:collapse;font-size:11.5px;}
+.cmp-limits-table th{
+  background:var(--sf-dark);color:#fff;
+  padding:8px 12px;text-align:left;font-size:10px;
+  text-transform:uppercase;letter-spacing:.4px;
+}
+.cmp-limits-table td{
+  padding:8px 12px;border-bottom:1px solid #EEF2F7;
+  vertical-align:middle;
+}
+.cmp-limits-table tr:nth-child(even) td{background:#FAFBFF;}
+.cmp-bar-wrap{display:flex;align-items:center;gap:6px;min-width:80px;}
+.cmp-bar-bg{background:#E0E7EF;border-radius:4px;height:8px;width:60px;flex-shrink:0;overflow:hidden;}
+.cmp-bar-fill{height:100%;border-radius:4px;}
+
+@media(max-width:700px){
+  .cmp-side{grid-template-columns:1fr;}
+  .cmp-pane:first-child{border-right:none;border-bottom:3px solid var(--sf-dark);}
+  .cmp-stat-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* ── Callouts ── */
+.clitem{margin:10px 14px;background:#FFF5F8;border:1px solid #FFCDD2;border-radius:10px;padding:12px;border-left:4px solid var(--pink)}
+
+/* ── Flows/Batch ── */
+.fb-item{padding:10px 14px;border-bottom:1px solid #F0F4F8;font-size:12px}
+.fb-type{display:inline-block;background:#E0F7FA;color:#006064;border-radius:5px;padding:2px 8px;font-size:10px;font-weight:700;margin-right:8px}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .ei{font-size:44px;display:block;margin-bottom:10px}
+
+/* ── Top bar ── */
+.top-bar{height:4px;background:linear-gradient(90deg,var(--sf-blue),var(--mint));width:0;transition:width .4s;position:fixed;top:0;left:0;z-index:999}
+
+/* ── Report overlay ── */
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:500;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.report-modal{background:#fff;border-radius:16px;padding:28px;max-width:500px;width:90%;box-shadow:0 8px 40px #0006}
+.report-modal h2{font-size:18px;color:var(--sf-dark);margin-bottom:16px}
+.rm-field{margin-bottom:14px}
+.rm-field label{display:block;font-size:12px;font-weight:700;color:var(--sf-dark);margin-bottom:5px}
+.rm-field input,.rm-field textarea{width:100%;padding:9px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;font-family:inherit}
+.rm-field input:focus,.rm-field textarea:focus{border-color:var(--sf-blue)}
+.rm-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#EEF2F7}
+::-webkit-scrollbar-thumb{background:#C0CDD8;border-radius:3px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fu{animation:fadeUp .35s ease both}
+@media(max-width:700px){
+  .upload-grid{grid-template-columns:1fr}
+  .vs-divider{flex-direction:row}
+  .vs-line{width:40px;height:2px}
+  .cmp-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="top-bar" id="topBar"></div>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-logo">SF</div>
+  <div>
+    <h1>Apex Debug Log Explorer ☁️</h1>
+    <p>Upload, analyse & share Salesforce debug logs — even a 5-year-old can understand!</p>
+  </div>
+  <div class="hdr-right">
+    <span class="hdr-badge">🔒 Fully Offline</span>
+    <span class="hdr-badge">🧒 Kid-Friendly</span>
+    <button class="btn btn-outline btn-sm" onclick="resetApp()" id="btnReset" style="display:none">📂 New Log</button>
+    <button class="btn btn-success btn-sm" onclick="showReportModal()" id="btnExport" style="display:none">📤 Export Report</button>
+  </div>
+</header>
+
+<!-- ════════════════ UPLOAD PAGE ════════════════ -->
+<div id="upload-page">
+  <div class="upload-hero">
+    <h2>📋 Analyse Your Apex Debug Logs</h2>
+    <p>Single log analysis OR side-by-side comparison — professional reports included</p>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:4px" class="mode-pills">
+    <button class="mode-pill active" id="pill-single" onclick="setMode('single')">📄 Single Log</button>
+    <button class="mode-pill" id="pill-compare" onclick="setMode('compare')">⚖️ Compare Two Logs</button>
+  </div>
+
+  <div class="customer-row">
+    <input class="cust-input" id="custName" placeholder="👤 Customer / Project name (optional — appears in report)">
+    <input class="cust-input" id="analystName" placeholder="🧑‍💼 Your name (optional)">
+  </div>
+
+  <div class="upload-grid" id="uploadGrid">
+    <!-- Log A -->
+    <div class="upload-card uc-a">
+      <div class="uc-header">📄 Log File <span id="labelA">A</span></div>
+      <div class="drop-zone" id="dzA">
+        <input type="file" id="fileA" accept=".log,.txt,*" onchange="onFile('A',this)">
+        <span class="dz-icon" id="iconA">📄</span>
+        <div class="dz-title" id="titleA">Drop log here or click to browse</div>
+        <div class="dz-sub" id="subA">Supports .log .txt files</div>
+      </div>
+    </div>
+    <!-- VS -->
+    <div class="vs-divider" id="vsDivider" style="display:none">
+      <div class="vs-line"></div>
+      <div class="vs-circle">VS</div>
+      <div class="vs-line"></div>
+    </div>
+    <!-- Log B -->
+    <div class="upload-card uc-b" id="cardB" style="display:none">
+      <div class="uc-header" style="background:var(--purple)">📄 Log File B</div>
+      <div class="drop-zone" id="dzB">
+        <input type="file" id="fileB" accept=".log,.txt,*" onchange="onFile('B',this)">
+        <span class="dz-icon" id="iconB">📄</span>
+        <div class="dz-title" id="titleB">Drop log B here or click to browse</div>
+        <div class="dz-sub" id="subB">Supports .log .txt files</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="upload-actions">
+    <button class="btn btn-primary" onclick="analyseNow()" id="btnAnalyse" style="font-size:15px;padding:13px 32px">
+      🔍 Analyse Log
+    </button>
+    <div class="sample-row">
+      <button class="btn btn-dark btn-sm" onclick="loadSample('A')">🧪 Load Sample Log A (Trigger)</button>
+      <button class="btn btn-sm" style="background:var(--purple);color:#fff" onclick="loadSample('B')" id="sampleB" style="display:none">🧪 Load Sample Log B (Batch)</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted)">🔒 Your logs never leave your browser — everything runs 100% locally</p>
+  </div>
+</div>
+
+<!-- ════════════════ APP PAGE ════════════════ -->
+<div id="app-page">
+  <!-- Toolbar -->
+  <div class="app-toolbar fu">
+    <span class="file-name" id="fileNameBadge">📄 log.log</span>
+    <span class="file-name" id="fileNameBadgeB" style="display:none;background:#F3E5F5;border-color:#CE93D8">📄 log_b.log</span>
+    <span class="spacer"></span>
+    <button class="btn btn-sm btn-success" onclick="showReportModal()">📤 Export HTML Report</button>
+    <button class="btn btn-sm" style="background:#fff;border:1px solid var(--border);color:var(--text)" onclick="resetApp()">📂 Load New</button>
+  </div>
+
+  <!-- Kid Banner -->
+  <div class="kid-banner fu" id="kidBanner">
+    <div class="kb-face">🧒</div>
+    <div class="kb-content">
+      <h3 id="kidTitle">What happened in this log? (Explained like you're 5!)</h3>
+      <p id="kidText">Loading...</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid fu" id="statsGrid"></div>
+
+  <!-- Limits (single mode only) -->
+  <div class="limits-wrap fu" id="limitsWrap" style="display:none">
+    <div class="limits-header">⚠️ Governor Limits Usage
+      <span style="font-size:11px;opacity:.65;margin-left:6px">Salesforce enforces these limits on every code run</span>
+    </div>
+    <div class="limits-grid" id="limitsGrid"></div>
+  </div>
+
+  <!-- Single-log tabs (hidden in compare mode) -->
+  <div class="tabs fu" id="singleTabs">
+    <button class="tab active" id="stab-timeline" onclick="showTab('timeline',this)">📋 Timeline <span class="tc" id="ct-tl">0</span></button>
+    <button class="tab" id="stab-soql"     onclick="showTab('soql',this)">🔍 SOQL <span class="tc" id="ct-sq">0</span></button>
+    <button class="tab" id="stab-dml"      onclick="showTab('dml',this)">✏️ DML <span class="tc" id="ct-dm">0</span></button>
+    <button class="tab" id="stab-callouts" onclick="showTab('callouts',this)">📞 Callouts <span class="tc" id="ct-co">0</span></button>
+    <button class="tab" id="stab-flows"    onclick="showTab('flows',this)">🌊 Flows/Batch <span class="tc" id="ct-fl">0</span></button>
+    <button class="tab err-tab" id="stab-errors" onclick="showTab('errors',this)">🚨 Errors <span class="tc" id="ct-er">0</span></button>
+    <button class="tab" id="stab-debug"    onclick="showTab('debug',this)">💬 Debug <span class="tc" id="ct-db">0</span></button>
+  </div>
+
+  <!-- Compare-mode tabs (hidden in single mode) -->
+  <div class="tabs fu" id="compareTabs" style="display:none">
+    <button class="tab active" id="ctab-overview"  onclick="switchCmpTab('overview',this)">📊 Overview</button>
+    <button class="tab"        id="ctab-soql"       onclick="switchCmpTab('soql',this)">🔍 SOQL</button>
+    <button class="tab"        id="ctab-dml"        onclick="switchCmpTab('dml',this)">✏️ DML</button>
+    <button class="tab"        id="ctab-callouts"   onclick="switchCmpTab('callouts',this)">📞 Callouts</button>
+    <button class="tab"        id="ctab-flows"      onclick="switchCmpTab('flows',this)">🌊 Flows/Batch</button>
+    <button class="tab err-tab" id="ctab-errors"   onclick="switchCmpTab('errors',this)">🚨 Errors</button>
+    <button class="tab"        id="ctab-debug"      onclick="switchCmpTab('debug',this)">💬 Debug</button>
+    <button class="tab"        id="ctab-limits"     onclick="switchCmpTab('limits',this)">⚠️ Gov Limits</button>
+    <button class="tab"        id="ctab-timeline"   onclick="switchCmpTab('timeline',this)">📋 Timeline</button>
+  </div>
+
+  <!-- Tab content panel -->
+  <div class="panel fu" id="tabPanel"></div>
+</div>
+
+<!-- ════════════════ REPORT MODAL ════════════════ -->
+<div class="overlay" id="reportOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="report-modal">
+    <h2>📤 Export HTML Report</h2>
+    <div class="rm-field">
+      <label>Customer / Project Name</label>
+      <input id="rptCustomer" placeholder="e.g. Acme Corporation">
+    </div>
+    <div class="rm-field">
+      <label>Analyst Name</label>
+      <input id="rptAnalyst" placeholder="e.g. Gaurav Yadav">
+    </div>
+    <div class="rm-field">
+      <label>Notes / Summary for Customer</label>
+      <textarea id="rptNotes" rows="3" placeholder="Optional notes to include in the report..."></textarea>
+    </div>
+    <div class="rm-actions">
+      <button class="btn" style="background:#eee;color:#333" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="exportReport()">💾 Download Report</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let mode = 'single';
+let rawA = '', rawB = '', fnA = '', fnB = '';
+let parsedA = null, parsedB = null;
+
+// ════════════════════════════════════════════════════════
+// UPLOAD UI
+// ════════════════════════════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.getElementById('pill-single').classList.toggle('active', m==='single');
+  document.getElementById('pill-compare').classList.toggle('active', m==='compare');
+  document.getElementById('cardB').style.display = m==='compare' ? '' : 'none';
+  document.getElementById('vsDivider').style.display = m==='compare' ? '' : 'none';
+  document.getElementById('sampleB').style.display = m==='compare' ? '' : 'none';
+  document.getElementById('labelA').textContent = m==='compare' ? 'A' : '';
+  document.getElementById('btnAnalyse').textContent = m==='compare' ? '⚖️ Compare Logs' : '🔍 Analyse Log';
+  // adjust grid
+  document.getElementById('uploadGrid').style.gridTemplateColumns = m==='compare' ? '1fr auto 1fr' : '1fr';
+}
+
+['A','B'].forEach(which => {
+  const dz = document.getElementById('dz'+which);
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('over');
+    const f = e.dataTransfer.files[0];
+    if (f) loadFileInto(which, f);
+  });
+});
+
+function onFile(which, input) {
+  if (input.files[0]) loadFileInto(which, input.files[0]);
+}
+
+function loadFileInto(which, file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    if (which === 'A') { rawA = e.target.result; fnA = file.name; }
+    else               { rawB = e.target.result; fnB = file.name; }
+    markLoaded(which, file.name);
+  };
+  reader.readAsText(file);
+}
+
+function markLoaded(which, name) {
+  const dz = document.getElementById('dz'+which);
+  dz.classList.add('file-loaded');
+  document.getElementById('icon'+which).textContent = '✅';
+  document.getElementById('title'+which).textContent = name;
+  document.getElementById('sub'+which).textContent = 'File loaded — ready to analyse';
+}
+
+function analyseNow() {
+  if (!rawA) { alert('Please load at least Log A first!'); return; }
+  if (mode === 'compare' && !rawB) { alert('Please load Log B as well to compare, or switch to Single Log mode.'); return; }
+  setProgress(40);
+  parsedA = parseLog(rawA);
+  // Only parse B in compare mode; always clear it in single mode
+  parsedB = (mode === 'compare' && rawB) ? parseLog(rawB) : null;
+  buildApp();
+  setProgress(100);
+  setTimeout(() => setProgress(0), 800);
+}
+
+function setProgress(p) {
+  document.getElementById('topBar').style.width = p + '%';
+}
+
+function resetApp() {
+  rawA = rawB = fnA = fnB = '';
+  parsedA = parsedB = null;
+  document.getElementById('upload-page').style.display = '';
+  document.getElementById('app-page').style.display = 'none';
+  document.getElementById('btnReset').style.display = 'none';
+  document.getElementById('btnExport').style.display = 'none';
+  document.getElementById('fileA').value = '';
+  document.getElementById('fileB').value = '';
+  ['A','B'].forEach(w => {
+    const dz = document.getElementById('dz'+w);
+    dz.classList.remove('file-loaded');
+    document.getElementById('icon'+w).textContent = '📄';
+    document.getElementById('title'+w).textContent = w==='A' ? 'Drop log here or click to browse' : 'Drop log B here';
+    document.getElementById('sub'+w).textContent = 'Supports .log .txt files';
+  });
+  setMode('single');
+}
+
+// ════════════════════════════════════════════════════════
+// PARSER
+// ════════════════════════════════════════════════════════
+function parseLog(raw) {
+  const lines = raw.split('\n');
+  const events=[], soqls=[], dmls=[], errors=[], debugs=[], limits=[], callouts=[], flows=[];
+  let soqlOpen=null, dmlOpen=null, calloutOpen=null;
+  let execStart=null, execEnd=null;
+  const timeRe = /^(\d{2}:\d{2}:\d{2}\.\d+)\s*\((\d+)\)\|([A-Z_]+)\|?(.*)/;
+  const SKIP = new Set(['HEAP_ALLOCATE','STATEMENT_EXECUTE','VARIABLE_SCOPE_BEGIN',
+    'VARIABLE_SCOPE_END','VARIABLE_ASSIGNMENT','SYSTEM_METHOD_ENTRY','SYSTEM_METHOD_EXIT',
+    'METHOD_ENTRY','METHOD_EXIT','CONSTRUCTOR_ENTRY','CONSTRUCTOR_EXIT','SYSTEM_CONSTRUCTOR_ENTRY',
+    'SYSTEM_CONSTRUCTOR_EXIT','ENTERING_MANAGED_PKG','BLOB_BEGIN','BLOB_END']);
+
+  for (let i=0; i<lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const m = line.match(timeRe);
+    if (!m) {
+      // LIMIT_USAGE inline
+      const lm = line.match(/^(\w[^:]+):\s*(\d+)\s*out of\s*(\d+)/i);
+      if (lm) limits.push({ name: lm[1].trim(), used: parseInt(lm[2]), total: parseInt(lm[3]) });
+      continue;
+    }
+    const [,time,ns,type,rest] = m;
+    const nsNum = parseInt(ns);
+
+    if (type==='EXECUTION_STARTED') execStart = nsNum;
+    if (type==='EXECUTION_FINISHED') execEnd   = nsNum;
+
+    // SOQL
+    if (type==='SOQL_EXECUTE_BEGIN') {
+      const qm = rest.match(/Aggregations:\d+\|(.*)/);
+      soqlOpen = { time, ns:nsNum, query: qm ? qm[1].trim() : rest, rows:0 };
+    }
+    if (type==='SOQL_EXECUTE_END' && soqlOpen) {
+      const rm = rest.match(/Rows:(\d+)/);
+      soqlOpen.rows = rm ? parseInt(rm[1]) : 0;
+      soqls.push({...soqlOpen}); soqlOpen=null;
+    }
+
+    // DML
+    if (type==='DML_BEGIN') {
+      const p = rest.split('|');
+      dmlOpen = { time, ns:nsNum, op:p[0]||'', obj:p[1]||'', rows:p[2]||'' };
+    }
+    if (type==='DML_END' && dmlOpen) { dmls.push({...dmlOpen}); dmlOpen=null; }
+
+    // Errors
+    if (type==='EXCEPTION_THROWN'||type==='FATAL_ERROR') {
+      errors.push({ time, type, message: rest, ns:nsNum });
+    }
+
+    // Debug
+    if (type==='USER_DEBUG') {
+      const dm = rest.match(/\[(\d+)\]\|(\w+)\|(.*)/s);
+      debugs.push({ time, line: dm?dm[1]:'?', level: dm?dm[2]:'DEBUG', message: dm?dm[3]:rest });
+    }
+
+    // Callouts
+    if (type==='CALLOUT_REQUEST') {
+      calloutOpen = { time, ns:nsNum, request: rest };
+    }
+    if (type==='CALLOUT_RESPONSE' && calloutOpen) {
+      calloutOpen.response = rest;
+      calloutOpen.status = (rest.match(/StatusCode=(\d+)/)||[])[1] || '?';
+      callouts.push({...calloutOpen}); calloutOpen=null;
+    }
+
+    // Flows & Batch
+    if (/FLOW_(START|ELEMENT|LOOP|ASSIGNMENT|DECISION|SUBFLOW|END)|BATCH_(START|EXECUTE|FINISH)|QUEUEABLE_BEGIN|QUEUEABLE_END|SCHEDULED_JOB/.test(type)) {
+      flows.push({ time, type, detail: rest });
+    }
+
+    if (!SKIP.has(type)) events.push({ time, ns:nsNum, type, detail:rest });
+  }
+  const totalNs = execStart!==null && execEnd!==null ? execEnd - execStart : 0;
+  return { events, soqls, dmls, errors, debugs, limits, callouts, flows, totalNs, lines:lines.length };
+}
+
+// ════════════════════════════════════════════════════════
+// BUILD APP
+// ════════════════════════════════════════════════════════
+function buildApp() {
+  document.getElementById('upload-page').style.display = 'none';
+  const ap = document.getElementById('app-page');
+  ap.style.display = 'flex';
+  ap.style.flexDirection = 'column';
+  document.getElementById('btnReset').style.display = '';
+  document.getElementById('btnExport').style.display = '';
+
+  document.getElementById('fileNameBadge').textContent = '📄 ' + (fnA || 'log.log');
+  const bb = document.getElementById('fileNameBadgeB');
+  if (parsedB) { bb.style.display=''; bb.textContent = '📄 ' + fnB; }
+  else bb.style.display = 'none';
+
+  const isCompare = !!parsedB;
+
+  // ── Kid banner ──
+  if (isCompare) {
+    const msA = (parsedA.totalNs/1e6).toFixed(0);
+    const msB = (parsedB.totalNs/1e6).toFixed(0);
+    document.getElementById('kidTitle').textContent = '⚖️ Comparing Two Logs — Side by Side!';
+    document.getElementById('kidText').innerHTML =
+      `<b style="color:var(--sf-dark)">Log A</b> ran for <b>${msA}ms</b> with <b>${parsedA.soqls.length}</b> SOQL queries, <b>${parsedA.dmls.length}</b> DML ops and <b>${parsedA.errors.length}</b> error(s). &nbsp;|&nbsp; ` +
+      `<b style="color:var(--purple)">Log B</b> ran for <b>${msB}ms</b> with <b>${parsedB.soqls.length}</b> SOQL queries, <b>${parsedB.dmls.length}</b> DML ops and <b>${parsedB.errors.length}</b> error(s). ` +
+      `Use the tabs below to compare every section side by side. 🔍`;
+  } else {
+    buildKidBanner(parsedA);
+  }
+
+  // ── Stats cards ──
+  buildStats(parsedA, parsedB);
+
+  // ── Governor limits (single mode only) ──
+  document.getElementById('limitsWrap').style.display = 'none';
+  document.getElementById('limitsGrid').innerHTML = '';
+  if (!isCompare) buildLimits(parsedA);
+
+  // ── Show correct tab bar ──
+  document.getElementById('singleTabs').style.display  = isCompare ? 'none' : '';
+  document.getElementById('compareTabs').style.display = isCompare ? ''     : 'none';
+
+  // ── Reset active states ──
+  document.querySelectorAll('#singleTabs .tab, #compareTabs .tab').forEach(t => t.classList.remove('active'));
+
+  if (isCompare) {
+    document.getElementById('ctab-overview').classList.add('active');
+    updateCounts(parsedA, parsedB);
+    showCmpTab('overview');
+  } else {
+    document.getElementById('stab-timeline').classList.add('active');
+    updateCounts(parsedA, null);
+    const p = document.getElementById('tabPanel');
+    p.innerHTML = '';
+    renderTimeline(p, parsedA);
+  }
+
+  // Pre-fill report modal
+  document.getElementById('rptCustomer').value = document.getElementById('custName').value;
+  document.getElementById('rptAnalyst').value  = document.getElementById('analystName').value;
+}
+
+// ════════════════════════════════════════════════════════
+// KID BANNER
+// ════════════════════════════════════════════════════════
+const KID = {
+  EXECUTION_STARTED:  "🚀 The code started — like pressing Play on a video game!",
+  EXECUTION_FINISHED: "🏁 All done! Like reaching the end of a level.",
+  CODE_UNIT_STARTED:  "📦 A piece of code opened and started doing its job — like opening a lunchbox.",
+  CODE_UNIT_FINISHED: "📦 That piece of code finished — lunchbox packed away!",
+  USER_DEBUG:         "💬 The programmer left a sticky note to say something important.",
+  SOQL_EXECUTE_BEGIN: "🔍 The code is searching for records — like asking the school librarian for a book.",
+  SOQL_EXECUTE_END:   "📚 Salesforce found the records and handed them back — the librarian is back with books!",
+  DML_BEGIN:          "✏️ The code is about to save or change something — like writing in a notebook.",
+  DML_END:            "✅ The change was saved — like closing the notebook after writing.",
+  EXCEPTION_THROWN:   "💥 Oops! Something went wrong — the code raised its hand to say 'I have a problem!'",
+  FATAL_ERROR:        "🔴 A big problem happened and the code had to STOP — like a fire drill at school!",
+  VALIDATION_RULE:    "📏 Salesforce is checking the rules — like a teacher checking if homework is correct.",
+  CALLOUT_REQUEST:    "📞 Salesforce is calling another app on the internet — like making a phone call.",
+  CALLOUT_RESPONSE:   "📞 The other app replied! The phone call got an answer.",
+  FLOW_START_INTERVIEWS:"🌊 A Flow automation started — like a conveyor belt turning on.",
+  FLOW_ELEMENT_BEGIN: "🌊 The Flow moved to the next step — like a water slide going further.",
+  BATCH_EXECUTE_BEGIN:"⚙️ A big batch job started processing records — like a machine in a factory turning on.",
+  LIMIT_USAGE_FOR_NS: "📊 Salesforce is checking how many cookies you've eaten vs how many you're allowed!"
+};
+
+function getKidMsg(type, detail) {
+  return KID[type] || "⚙️ The code did something technical — like a gear turning inside a machine.";
+}
+
+function buildKidBanner(d) {
+  const ms = (d.totalNs/1e6).toFixed(0);
+  const speed = ms<100?'super fast — like a blink! 👀':ms<500?'fast — like clapping once! 👏':ms<2000?'medium speed — like tying one shoelace 👟':'a bit slow — like tying BOTH shoelaces slowly 🐢';
+  let t = `The code ran for <b>${ms} ms</b> — that's ${speed} `;
+  t += `It searched for records <b>${d.soqls.length} time${d.soqls.length!==1?'s':''}</b> 🔍 (like asking the librarian for books) and `;
+  t += `saved/changed records <b>${d.dmls.length} time${d.dmls.length!==1?'s':''}</b> ✏️ (like writing in a notebook). `;
+  if (d.errors.length) t += `<b style="color:var(--red)">There were ${d.errors.length} problem${d.errors.length!==1?'s':''} 😱</b> — like tripping and falling. `;
+  else t += `There were <b>no errors</b> 🎉 — perfect run! `;
+  if (d.callouts.length) t += `It made <b>${d.callouts.length} phone call${d.callouts.length!==1?'s':''}</b> 📞 to other apps. `;
+  if (d.flows.length)   t += `There were <b>Flows or Batch jobs</b> 🌊 running too. `;
+  document.getElementById('kidText').innerHTML = t;
+}
+
+// ════════════════════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════════════════════
+function buildStats(d, dB) {
+  if (dB) {
+    const msA = (d.totalNs/1e6).toFixed(1), msB = (dB.totalNs/1e6).toFixed(1);
+    const cards = [
+      {i:'⏱️', la:msA+'ms', lb:msB+'ms', l:'Runtime',        c:'info'},
+      {i:'📋', la:d.events.length,   lb:dB.events.length,   l:'Events',        c:'info'},
+      {i:'🔍', la:d.soqls.length,    lb:dB.soqls.length,    l:'SOQL Queries',  c:'info'},
+      {i:'✏️', la:d.dmls.length,     lb:dB.dmls.length,     l:'DML Operations',c:'info'},
+      {i:'📞', la:d.callouts.length, lb:dB.callouts.length, l:'Callouts',      c:'info'},
+      {i:'🌊', la:d.flows.length,    lb:dB.flows.length,    l:'Flow/Batch',    c:'info'},
+      {i:'🚨', la:d.errors.length,   lb:dB.errors.length,   l:'Errors',        c:(d.errors.length||dB.errors.length)?'danger':'good'},
+      {i:'💬', la:d.debugs.length,   lb:dB.debugs.length,   l:'Debug Msgs',    c:'info'},
+    ];
+    document.getElementById('statsGrid').innerHTML = cards.map(c =>
+      `<div class="stat-card ${c.c} fu">
+         <div class="stat-icon">${c.i}</div>
+         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0">
+           <div><div class="stat-val" style="font-size:14px;color:var(--sf-dark)">${c.la}</div><div style="font-size:9px;color:var(--sf-dark);font-weight:700">Log A</div></div>
+           <div><div class="stat-val" style="font-size:14px;color:var(--purple)">${c.lb}</div><div style="font-size:9px;color:var(--purple);font-weight:700">Log B</div></div>
+         </div>
+         <div class="stat-lbl">${c.l}</div>
+       </div>`
+    ).join('');
+  } else {
+    const ms = (d.totalNs/1e6).toFixed(1);
+    const cards = [
+      {i:'⏱️', v:ms+'ms', l:'Runtime', k:'How long code ran', c: ms>2000?'danger':ms>500?'warn':'good'},
+      {i:'📋', v:d.events.length, l:'Events', k:'Things that happened', c:'info'},
+      {i:'🔍', v:d.soqls.length,  l:'SOQL Queries', k:'Times it searched', c: d.soqls.length>50?'danger':d.soqls.length>20?'warn':'good'},
+      {i:'✏️', v:d.dmls.length,   l:'DML Operations', k:'Times it saved data', c: d.dmls.length>100?'danger':d.dmls.length>50?'warn':'good'},
+      {i:'📞', v:d.callouts.length,l:'Callouts', k:'Calls to other apps', c: d.callouts.length>10?'warn':'info'},
+      {i:'🌊', v:d.flows.length,  l:'Flow/Batch Events', k:'Automation events', c:'info'},
+      {i:'🚨', v:d.errors.length, l:'Errors', k:'Problems that occurred', c: d.errors.length?'danger':'good'},
+      {i:'💬', v:d.debugs.length, l:'Debug Messages', k:"Programmer's sticky notes", c:'info'},
+    ];
+    document.getElementById('statsGrid').innerHTML = cards.map(c =>
+      `<div class="stat-card ${c.c} fu">
+         <div class="stat-icon">${c.i}</div>
+         <div class="stat-val">${c.v}</div>
+         <div class="stat-lbl">${c.l}</div>
+         <div class="stat-kid">${c.k}</div>
+       </div>`
+    ).join('');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// LIMITS
+// ════════════════════════════════════════════════════════
+const KID_LIMITS = {
+  'SOQL queries':  '🔍 How many times the code searched for records',
+  'DML statements':'✏️ How many times the code saved or changed records',
+  'DML rows':      '📄 Total number of records created or changed',
+  'CPU time':      '⏱️ How hard the computer had to work',
+  'heap size':     '🧠 Computer memory used by the code',
+  'callouts':      '📞 Phone calls made to other apps',
+  'Email':         '📧 Emails sent',
+  'future calls':  '🔮 Jobs scheduled to run later',
+  'queries':       '🔍 Total database lookups',
+};
+
+function buildLimits(d) {
+  if (!d.limits.length) return;
+  document.getElementById('limitsWrap').style.display = '';
+  document.getElementById('limitsGrid').innerHTML = d.limits.map(l => {
+    const pct = Math.min(100, Math.round(l.used/l.total*100));
+    const cls = pct>=80?'danger':pct>=50?'warn':'ok';
+    const kid = Object.entries(KID_LIMITS).find(([k]) => l.name.toLowerCase().includes(k.toLowerCase()))?.[1] || '⚙️ '+l.name;
+    return `<div class="lim">
+      <div class="lim-top"><span class="lim-name">${l.name}</span><span class="lim-pct">${l.used}/${l.total} (${pct}%)</span></div>
+      <div class="bar-bg"><div class="bar ${cls}" style="width:${pct}%"></div></div>
+      <div class="lim-kid">${kid} — ${pct}% used ${pct>=80?'⚠️ Nearly at the limit!':pct>=50?'👀 Half used':pct===0?'✅ Nothing used':'✅ Plenty left'}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateCounts(d, dB) {
+  if (dB) {
+    // In compare mode: show A+B totals on single tab counts (they're hidden anyway,
+    // but keep the counters accurate; also mark error tab if either log has errors)
+    document.getElementById('ct-tl').textContent = d.events.length + dB.events.length;
+    document.getElementById('ct-sq').textContent = d.soqls.length + dB.soqls.length;
+    document.getElementById('ct-dm').textContent = d.dmls.length + dB.dmls.length;
+    document.getElementById('ct-co').textContent = d.callouts.length + dB.callouts.length;
+    document.getElementById('ct-fl').textContent = d.flows.length + dB.flows.length;
+    document.getElementById('ct-er').textContent = d.errors.length + dB.errors.length;
+    document.getElementById('ct-db').textContent = d.debugs.length + dB.debugs.length;
+    if (d.errors.length || dB.errors.length) {
+      document.querySelectorAll('.err-tab').forEach(el => el.classList.add('has-errors'));
+    }
+  } else {
+    document.getElementById('ct-tl').textContent = d.events.length;
+    document.getElementById('ct-sq').textContent = d.soqls.length;
+    document.getElementById('ct-dm').textContent = d.dmls.length;
+    document.getElementById('ct-co').textContent = d.callouts.length;
+    document.getElementById('ct-fl').textContent = d.flows.length;
+    document.getElementById('ct-er').textContent = d.errors.length;
+    document.getElementById('ct-db').textContent = d.debugs.length;
+    if (d.errors.length) document.querySelector('.err-tab').classList.add('has-errors');
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════
+function showTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const p = document.getElementById('tabPanel');
+  p.innerHTML = '';
+
+  const d = parsedA;
+  if      (name==='timeline') renderTimeline(p, d);
+  else if (name==='soql')     renderSOQL(p, d);
+  else if (name==='dml')      renderDML(p, d);
+  else if (name==='callouts') renderCallouts(p, d);
+  else if (name==='flows')    renderFlows(p, d);
+  else if (name==='errors')   renderErrors(p, d);
+  else if (name==='debug')    renderDebug(p, d);
+  else if (name==='compare')  renderCompare(p);
+}
+
+function switchCmpTab(name, btn) {
+  document.querySelectorAll('#compareTabs .tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  showCmpTab(name);
+}
+
+// ── Timeline ──
+function catOf(type) {
+  if (/DEBUG|USER_DEBUG/.test(type)) return 'debug';
+  if (/SOQL/.test(type))             return 'soql';
+  if (/DML/.test(type))              return 'dml';
+  if (/EXCEPTION|FATAL|ERROR/.test(type)) return 'error';
+  if (/FLOW/.test(type))             return 'flow';
+  if (/LIMIT_USAGE/.test(type))      return 'limit';
+  if (/TRIGGER/.test(type))          return 'trigger';
+  if (/CALLOUT/.test(type))          return 'callout';
+  if (/BATCH|QUEUEABLE|SCHEDULED/.test(type)) return 'batch';
+  if (/CODE_UNIT|EXECUTION/.test(type)) return 'code';
+  return 'other';
+}
+
+function renderTimeline(p, d) {
+  const fbar = `<div class="fbar">
+    <input id="tlQ" placeholder="🔍 Search events..." oninput="filterTL()">
+    <select id="tlF" onchange="filterTL()">
+      <option value="">All Types</option>
+      <option value="soql">SOQL</option>
+      <option value="dml">DML</option>
+      <option value="error">Errors</option>
+      <option value="debug">Debug</option>
+      <option value="trigger">Triggers</option>
+      <option value="code">Code Units</option>
+      <option value="flow">Flows</option>
+      <option value="batch">Batch</option>
+      <option value="callout">Callouts</option>
+    </select>
+    <span class="fcount" id="tlCnt">${d.events.length} events</span>
+  </div>`;
+
+  /* sticky column-header row — same grid as .tl-row */
+  const colHead = `<div style="
+      display:grid;
+      grid-template-columns:92px 152px 1fr 30px;
+      background:#1E3A5F;
+      color:#fff;
+      font-size:10px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.6px;
+      position:sticky;top:0;z-index:10;
+      border-bottom:2px solid #CBD5E1;">
+    <div style="padding:8px 10px;border-right:2px solid #3A5A80">⏱ Time</div>
+    <div style="padding:8px 10px;border-right:2px solid #3A5A80">🏷 Event Type</div>
+    <div style="padding:8px 14px">📄 Detail</div>
+    <div></div>
+  </div>`;
+
+  const CLRS = {debug:'evt-debug',soql:'evt-soql',dml:'evt-dml',error:'evt-error',
+    code:'evt-code',flow:'evt-flow',limit:'evt-limit',trigger:'evt-trigger',
+    callout:'evt-callout',batch:'evt-batch',other:'evt-other'};
+
+  const rows = d.events.map((ev,i) => {
+    const cat   = catOf(ev.type);
+    const kid   = getKidMsg(ev.type, ev.detail);
+    /* truncate detail but not inside an HTML-escaped string to avoid breaking markup */
+    const raw   = ev.detail.length > 100 ? ev.detail.slice(0,100)+'…' : ev.detail;
+    const short = h(raw);
+    /* zebra stripe: even rows get a very faint tint */
+    const zebra = i % 2 === 0 ? '' : 'style="background:#F8FAFD"';
+    return `<div class="tl-row" ${zebra} data-cat="${cat}" data-txt="${h(ev.type+' '+ev.detail).toLowerCase()}" onclick="toggleKid(${i})">
+      <div class="tl-time">${ev.time}</div>
+      <div class="tl-badge"><span class="evt-tag ${CLRS[cat]||'evt-other'}">${ev.type.replace(/_/g,' ')}</span></div>
+      <div class="tl-detail">
+        <div class="tl-main">${short}</div>
+        <div class="tl-kid" id="k${i}" style="display:none">
+          <strong style="display:block;margin-bottom:4px;color:#E65100">🧒 Kid-Friendly Explanation:</strong>
+          ${kid}
+        </div>
+      </div>
+      <div class="tl-arr" id="arr${i}">▸</div>
+    </div>`;
+  }).join('');
+
+  p.innerHTML = `
+    <div class="ph">
+      <span>📋</span>
+      <h3>Event Timeline</h3>
+      <span class="ph-hint">Click any row to expand its kid-friendly explanation ▸</span>
+    </div>
+    ${fbar}
+    <div class="pb" id="tlBody">
+      ${colHead}
+      ${rows || empty('No events found')}
+    </div>`;
+}
+
+function toggleKid(i) {
+  const el = document.getElementById('k'+i);
+  const ar = document.getElementById('arr'+i);
+  if (!el) return;
+  const row = el.closest('.tl-row');
+  const vis = el.style.display==='none';
+  el.style.display = vis ? 'block' : 'none';
+  if (ar) ar.textContent = vis ? '▾' : '▸';
+  row.classList.toggle('expanded', vis);
+}
+
+function filterTL() {
+  const q = document.getElementById('tlQ').value.toLowerCase();
+  const f = document.getElementById('tlF').value;
+  let cnt = 0;
+  document.querySelectorAll('#tlBody .tl-row').forEach(r => {
+    const ok = (!f||r.dataset.cat===f) && (!q||r.dataset.txt.includes(q));
+    r.style.display = ok?'':'none';
+    if(ok) cnt++;
+  });
+  const el = document.getElementById('tlCnt');
+  if (el) el.textContent = cnt+' events';
+}
+
+// ── SOQL ──
+function renderSOQL(p, d) {
+  if (!d.soqls.length) { p.innerHTML = ph('🔍','SOQL Queries') + `<div class="pb">${empty('No SOQL queries found')}</div>`; return; }
+  const items = d.soqls.map((s,i) => {
+    const obj = (s.query.match(/FROM\s+(\w+)/i)||[])[1]||'records';
+    return `<div class="qitem">
+      <div class="qmeta">
+        <span class="qtag" style="background:#E8F5E9;color:#1B5E20">SOQL #${i+1}</span>
+        <span class="qtag">📄 ${s.rows} row${s.rows!==1?'s':''}</span>
+        <span class="qtag">⏱️ ${s.time}</span>
+        ${s.rows===0?'<span class="qtag" style="background:#FFF3E0;color:#E65100">⚠️ 0 rows</span>':''}
+        ${s.rows>500?'<span class="qtag" style="background:#FFEBEE;color:#B71C1C">🔴 Large result</span>':''}
+      </div>
+      <div class="qcode">${h(s.query)}</div>
+      <div class="qkid">🧒 The code asked Salesforce to <b>find ${obj} records</b>. ${s.rows>0?`It found <b>${s.rows} match${s.rows!==1?'es':''}</b>! Like asking the librarian for books about "${obj}" and getting ${s.rows} back.`:'It found <b>nothing</b> — like asking the librarian for a book that wasn\'t there.'}</div>
+    </div>`;
+  }).join('');
+  p.innerHTML = ph('🔍',`SOQL Queries — ${d.soqls.length} searches`) + `<div class="pb"><div class="qlist">${items}</div></div>`;
+}
+
+// ── DML ──
+function renderDML(p, d) {
+  if (!d.dmls.length) { p.innerHTML = ph('✏️','DML Operations') + `<div class="pb">${empty('No DML operations found')}</div>`; return; }
+  const opKid = {Insert:'created new',Update:'changed',Delete:'removed',Upsert:'saved or updated',Undelete:'restored deleted'};
+  const items = d.dmls.map((d_,i) => {
+    const op  = clean(d_.op);
+    const obj = clean(d_.obj);
+    const rows= clean(d_.rows);
+    const k = opKid[op]||'worked with';
+    const eg = op==='Insert'?'adding a new page in a notebook':op==='Update'?'erasing & rewriting in a notebook':op==='Delete'?'tearing a page out':'writing something';
+    return `<div class="qitem dml">
+      <div class="qmeta">
+        <span class="qtag" style="background:#FFF3E0;color:#BF360C">DML #${i+1}</span>
+        <span class="qtag" style="background:#FFF3E0;color:#BF360C">${op||'Operation'}</span>
+        <span class="qtag">${obj||'Object'}</span>
+        <span class="qtag">${rows||'?'} row(s)</span>
+        <span class="qtag">⏱️ ${d_.time}</span>
+      </div>
+      <div class="qcode d">${op} on ${obj} — ${rows} record(s)</div>
+      <div class="qkid">🧒 The code <b>${k} ${rows||'some'} ${obj||'record'}(s)</b> in Salesforce — like <b>${eg}</b>.</div>
+    </div>`;
+  }).join('');
+  p.innerHTML = ph('✏️',`DML Operations — ${d.dmls.length} data changes`) + `<div class="pb"><div class="qlist">${items}</div></div>`;
+}
+
+function clean(s) { return String(s||'').replace(/^\[?\d+\]?\s*/,'').trim(); }
+
+// ── Callouts ──
+function renderCallouts(p, d) {
+  if (!d.callouts.length) { p.innerHTML = ph('📞','Callouts') + `<div class="pb">${empty('No callout requests found — this code didn\'t call any external APIs')}</div>`; return; }
+  const items = d.callouts.map((c,i) => {
+    const ok = c.status && parseInt(c.status)<400;
+    const url = (c.request.match(/Endpoint=([^\|]+)/)||[])[1]||c.request.slice(0,80);
+    return `<div class="clitem">
+      <div class="qmeta">
+        <span class="qtag" style="background:#FCE4EC;color:#880E4F">Callout #${i+1}</span>
+        <span class="qtag ${ok?'':'qtag-err'}" style="${ok?'background:#E8F5E9;color:#1B5E20':'background:#FFEBEE;color:#B71C1C'}">HTTP ${c.status||'?'} ${ok?'✅':'❌'}</span>
+        <span class="qtag">⏱️ ${c.time}</span>
+      </div>
+      <div class="qcode" style="color:#880E4F;background:#FFF5F8">→ ${h(url)}</div>
+      <div class="qkid">🧒 Salesforce made a <b>phone call to another app</b> on the internet. The reply was HTTP <b>${c.status}</b> — ${ok?'that means "all good!" ✅':'that means something went wrong! ❌'}</div>
+    </div>`;
+  }).join('');
+  p.innerHTML = ph('📞',`Callouts — ${d.callouts.length} external API call${d.callouts.length!==1?'s':''}`) + `<div class="pb"><div class="qlist">${items}</div></div>`;
+}
+
+// ── Flows/Batch ──
+function renderFlows(p, d) {
+  if (!d.flows.length) { p.innerHTML = ph('🌊','Flows & Batch Jobs') + `<div class="pb">${empty('No Flow or Batch events found')}</div>`; return; }
+  const items = d.flows.map(f => {
+    const isFlow = /FLOW/.test(f.type);
+    const isBatch = /BATCH|QUEUEABLE/.test(f.type);
+    const tag = isFlow ? '🌊 Flow' : isBatch ? '⚙️ Batch' : '🔮 Async';
+    const kid = isFlow ? 'A Flow automation step happened — like a step on a conveyor belt.'
+              : isBatch ? 'A batch job ran — like a factory machine processing many items at once.'
+              : 'An async job ran in the background — like leaving a note for someone to do something later.';
+    return `<div class="fb-item">
+      <span class="fb-type">${tag}</span>
+      <b>${f.type.replace(/_/g,' ')}</b>
+      <span style="color:var(--muted);font-size:11px;margin-left:8px">${f.time}</span>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">${h(f.detail.slice(0,100))}</div>
+      <div style="font-size:11px;color:#5D4037;font-style:italic;margin-top:3px">🧒 ${kid}</div>
+    </div>`;
+  }).join('');
+  p.innerHTML = ph('🌊',`Flows & Batch Jobs — ${d.flows.length} events`) + `<div class="pb">${items}</div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ERROR DIAGNOSIS ENGINE
+// ══════════════════════════════════════════════════════════════════
+
+const ERROR_KB = [
+  // ── Governor Limits ───────────────────────────────────────────
+  {
+    id:'soql101',
+    match: msg => /too many soql queries/i.test(msg) || /101.*soql/i.test(msg),
+    severity:'critical',
+    icon:'🔍',
+    category:'Governor Limit',
+    title:'Too Many SOQL Queries (Limit: 100)',
+    cause:`Your code ran more than 100 SOQL queries in a single transaction. This almost always happens because a SOQL query is placed <strong>inside a loop</strong> — so it fires once per record instead of once for all records.`,
+    kidExplain:`Imagine asking the school librarian for one book at a time, 200 times in a row. The librarian says "STOP! You can only make 100 requests!" Instead, you should write down ALL the books you need and ask for them ALL at once. 📚`,
+    fixes:[
+      {
+        title:'Move SOQL outside the loop',
+        detail:'Query all records you need BEFORE the loop starts, store them in a Map, then look up results inside the loop without any SOQL.',
+        code:`// ❌ BAD — SOQL inside loop (hits limit fast)
+for (Account acc : accounts) {
+    List<Contact> contacts = [SELECT Id FROM Contact
+                               WHERE AccountId = :acc.Id];  // fires every iteration!
+}
+
+// ✅ GOOD — One query outside, Map lookup inside
+Set<Id> accIds = new Set<Id>();
+for (Account acc : accounts) { accIds.add(acc.Id); }
+
+List<Contact> allContacts = [SELECT Id, AccountId FROM Contact
+                              WHERE AccountId IN :accIds];  // ONE query
+
+Map<Id, List<Contact>> contactMap = new Map<Id, List<Contact>>();
+for (Contact c : allContacts) {
+    if (!contactMap.containsKey(c.AccountId))
+        contactMap.put(c.AccountId, new List<Contact>());
+    contactMap.get(c.AccountId).add(c);
+}
+
+for (Account acc : accounts) {
+    List<Contact> contacts = contactMap.get(acc.Id); // no SOQL!
+}`
+      },
+      {
+        title:'Check with Limits class at runtime',
+        detail:'Add a safety check before expensive queries to know how close you are to the limit.',
+        code:`// Check how many SOQL queries remain
+Integer remaining = Limits.getLimitQueries() - Limits.getQueries();
+System.debug('SOQL queries remaining: ' + remaining);
+if (remaining > 5) {
+    // safe to query
+}`
+      }
+    ]
+  },
+  {
+    id:'dml151',
+    match: msg => /too many dml/i.test(msg) || /dml.*150/i.test(msg) || /dml.*151/i.test(msg),
+    severity:'critical',
+    icon:'✏️',
+    category:'Governor Limit',
+    title:'Too Many DML Statements (Limit: 150)',
+    cause:`Your code performed more than 150 DML operations (insert/update/delete) in one transaction. This almost always means a DML statement is inside a loop, so it fires once per record.`,
+    kidExplain:`Imagine a teacher marking homework by erasing and rewriting each page one at a time — 200 times. The teacher says "I only have time to do 150 passes!" Instead, collect all the pages first and fix them all in one go. 📝`,
+    fixes:[
+      {
+        title:'Collect records into a List, then do ONE bulk DML',
+        detail:'Build a List of all records to save inside the loop, then call insert/update/delete ONCE after the loop ends.',
+        code:`// ❌ BAD — DML inside loop
+for (Contact con : contacts) {
+    con.Description = 'Updated';
+    update con;  // DML fires every iteration!
+}
+
+// ✅ GOOD — Build list, one bulk DML at end
+List<Contact> toUpdate = new List<Contact>();
+for (Contact con : contacts) {
+    con.Description = 'Updated';
+    toUpdate.add(con);  // just add to list
+}
+update toUpdate;  // ONE DML for all records!`
+      }
+    ]
+  },
+  {
+    id:'cpu',
+    match: msg => /cpu time limit/i.test(msg) || /maximum cpu time/i.test(msg),
+    severity:'critical',
+    icon:'⏱️',
+    category:'Governor Limit',
+    title:'CPU Time Limit Exceeded (10,000ms sync / 60,000ms async)',
+    cause:`Your code took too long to execute. This is caused by heavy processing loops, deeply nested iterations, or processing too many records synchronously.`,
+    kidExplain:`Imagine your brain can only solve problems for 10 seconds. If you try to do 200 maths problems one by one, your brain overheats! Instead, do simpler calculations or split the work into smaller jobs. 🧠`,
+    fixes:[
+      {
+        title:'Move heavy processing to Batch Apex or Queueable',
+        detail:'If you\'re processing large data sets, use Batch Apex so each chunk gets its own CPU limit.',
+        code:`// ✅ Use Batch Apex for large data volumes
+public class HeavyProcessBatch implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        return Database.getQueryLocator('SELECT Id FROM Account');
+    }
+    public void execute(Database.BatchableContext bc, List<Account> scope) {
+        // Each batch of 200 records gets its OWN CPU limit
+        for (Account a : scope) { /* process */ }
+    }
+    public void finish(Database.BatchableContext bc) { }
+}
+// Launch it:
+Database.executeBatch(new HeavyProcessBatch(), 200);`
+      },
+      {
+        title:'Optimise inner loops — avoid nested loops on large lists',
+        detail:'Replace nested loops with Map lookups which are O(1) instead of O(n²).',
+        code:`// ❌ BAD — O(n²) nested loop: 200×200 = 40,000 iterations
+for (Account a : accounts) {
+    for (Contact c : allContacts) {
+        if (c.AccountId == a.Id) { /* ... */ }
+    }
+}
+
+// ✅ GOOD — O(n) with Map: 200+200 = 400 iterations
+Map<Id,List<Contact>> cMap = new Map<Id,List<Contact>>();
+for (Contact c : allContacts) {
+    if (!cMap.containsKey(c.AccountId)) cMap.put(c.AccountId, new List<Contact>());
+    cMap.get(c.AccountId).add(c);
+}
+for (Account a : accounts) {
+    List<Contact> related = cMap.get(a.Id); // instant lookup
+}`
+      }
+    ]
+  },
+  {
+    id:'heap',
+    match: msg => /heap size/i.test(msg) || /heap.*exceeded/i.test(msg),
+    severity:'critical',
+    icon:'🧠',
+    category:'Governor Limit',
+    title:'Heap Size Limit Exceeded (6MB sync / 12MB async)',
+    cause:`Your code loaded too much data into memory at once — typically by querying too many records with too many fields, or storing large collections.`,
+    kidExplain:`Your brain can only remember so many things at once. If you try to memorise 10,000 phone numbers at the same time, your brain runs out of space! Only remember what you need right now. 🧠`,
+    fixes:[
+      {
+        title:'Select only the fields you need in SOQL',
+        detail:'Avoid SELECT * patterns. Only query the specific fields your code uses.',
+        code:`// ❌ BAD — queries all fields (huge heap usage)
+List<Account> accs = [SELECT Id, Name, Phone, Fax, Website, BillingStreet,
+    BillingCity, BillingState, Description, NumberOfEmployees, AnnualRevenue,
+    /* ...20 more fields... */ FROM Account];
+
+// ✅ GOOD — only what you need
+List<Account> accs = [SELECT Id, Name, Phone FROM Account];`
+      },
+      {
+        title:'Process records in smaller chunks with Batch Apex',
+        detail:'Use Batch Apex with a smaller scope size to process a few records at a time.',
+        code:`// Set a smaller batch size to reduce heap usage
+Database.executeBatch(new MyBatch(), 50); // 50 records per chunk instead of 200`
+      },
+      {
+        title:'Nullify large collections when done',
+        detail:'Explicitly null out large Lists/Maps after you\'re done using them so memory can be freed.',
+        code:`List<Account> bigList = [SELECT Id, Name FROM Account];
+// ... use bigList ...
+bigList = null;  // frees heap memory for the rest of your code`
+      }
+    ]
+  },
+  {
+    id:'calloutlimit',
+    match: msg => /too many callouts/i.test(msg),
+    severity:'high',
+    icon:'📞',
+    category:'Governor Limit',
+    title:'Too Many Callouts (Limit: 100)',
+    cause:`Your code made more than 100 HTTP callouts to external systems in one transaction. Callouts inside loops are the most common cause.`,
+    kidExplain:`You can only make 100 phone calls per day. If you call someone once for every student in school (200 students), you'll run out of calls! Instead, send one big message to everyone at once. 📞`,
+    fixes:[
+      {
+        title:'Batch callout data and call once',
+        detail:'Collect all the data you need to send, then make one callout with all records rather than one per record.',
+        code:`// ✅ Collect all data first, then one callout
+List<Map<String,String>> payload = new List<Map<String,String>>();
+for (Account acc : accounts) {
+    payload.add(new Map<String,String>{'id'=>acc.Id,'name'=>acc.Name});
+}
+// One callout with all records as JSON
+String body = JSON.serialize(payload);
+HttpRequest req = new HttpRequest();
+req.setBody(body);
+// ... send once`
+      }
+    ]
+  },
+
+  // ── DML / Validation Errors ────────────────────────────────────
+  {
+    id:'validation',
+    match: msg => /FIELD_CUSTOM_VALIDATION_EXCEPTION/i.test(msg) || /validation.*rule/i.test(msg),
+    severity:'high',
+    icon:'📏',
+    category:'Validation Rule',
+    title:'Validation Rule Blocked the Save',
+    cause:`A Salesforce Validation Rule prevented the record from being saved. The record's data didn't meet the business rules configured in Setup → Object Manager → Validation Rules.`,
+    kidExplain:`The teacher checked your homework and said "This answer is wrong — you can't submit it!" A Validation Rule is like the teacher's checklist. Your code tried to save a record but it failed the check. 📏`,
+    fixes:[
+      {
+        title:'Read the validation rule message to find which field failed',
+        detail:'The error message contains the field name and the rule message. Fix the data before saving.',
+        code:`// ✅ Check and set required fields before DML
+Account acc = new Account();
+acc.Name = 'Acme';
+acc.Phone = '0400-123-456';  // <-- field the validation rule requires
+
+// Use Database.insert with allOrNone=false to handle failures gracefully
+Database.SaveResult[] results = Database.insert(new List<Account>{acc}, false);
+for (Database.SaveResult sr : results) {
+    if (!sr.isSuccess()) {
+        for (Database.Error err : sr.getErrors()) {
+            System.debug('Error: ' + err.getMessage());
+            System.debug('Fields: ' + err.getFields());
+        }
+    }
+}`
+      },
+      {
+        title:'Use Database.insert / Database.update instead of plain insert',
+        detail:'This lets you handle failures gracefully without the whole transaction rolling back.',
+        code:`// ❌ BAD — one failure rolls back EVERYTHING
+insert recordList;
+
+// ✅ GOOD — continue processing even if some records fail
+Database.SaveResult[] results = Database.insert(recordList, false);
+List<Account> failed = new List<Account>();
+for (Integer i = 0; i < results.size(); i++) {
+    if (!results[i].isSuccess()) {
+        failed.add(recordList[i]);
+        System.debug('Failed: ' + results[i].getErrors()[0].getMessage());
+    }
+}`
+      }
+    ]
+  },
+  {
+    id:'required',
+    match: msg => /REQUIRED_FIELD_MISSING/i.test(msg),
+    severity:'high',
+    icon:'📋',
+    category:'DML Exception',
+    title:'Required Field Missing',
+    cause:`Your code tried to insert or update a record without populating a field that is marked as Required in Salesforce. Either the field is required by the page layout, the field definition, or a validation rule.`,
+    kidExplain:`Imagine filling in a school form but leaving the "Student Name" box blank. The office won't accept it! Some fields MUST be filled in before Salesforce will save the record. 📋`,
+    fixes:[
+      {
+        title:'Identify and populate the missing required fields',
+        detail:'The error message names the missing field. Set it before calling insert/update.',
+        code:`// The error tells you which field: e.g. "Required fields are missing: [LastName]"
+Contact con = new Contact();
+// con.LastName = ??? — MISSING!
+
+// ✅ Fix: always set required fields
+Contact con = new Contact();
+con.LastName  = 'Smith';    // required on Contact
+con.FirstName = 'John';
+con.AccountId = someAccountId;
+insert con;`
+      }
+    ]
+  },
+  {
+    id:'duplicate',
+    match: msg => /DUPLICATE_VALUE/i.test(msg) || /duplicate.*external.*id/i.test(msg),
+    severity:'high',
+    icon:'🔁',
+    category:'DML Exception',
+    title:'Duplicate Value / Unique Field Conflict',
+    cause:`Your code tried to insert a record with a value that already exists in a field marked as Unique (e.g. an External ID field, or a custom unique field). Two records cannot share the same value.`,
+    kidExplain:`It's like two students trying to get the same student ID number. The school system says "That ID is already taken!" Each record must have its own unique value. 🔁`,
+    fixes:[
+      {
+        title:'Use upsert instead of insert to handle existing records',
+        detail:'If the record might already exist, use upsert with an External ID field so Salesforce updates it instead of creating a duplicate.',
+        code:`// ❌ BAD — insert fails if record already exists
+insert myRecord;
+
+// ✅ GOOD — upsert: updates if found, inserts if new
+Account acc = new Account();
+acc.Name = 'Acme';
+acc.External_Id__c = 'EXT-001';  // your unique external ID field
+upsert acc Account.External_Id__c;`
+      },
+      {
+        title:'Query for existing records before inserting',
+        detail:'Check if a record with that value already exists before deciding to insert or update.',
+        code:`String extId = 'EXT-001';
+List<Account> existing = [SELECT Id FROM Account WHERE External_Id__c = :extId LIMIT 1];
+if (existing.isEmpty()) {
+    insert new Account(Name='Acme', External_Id__c=extId);
+} else {
+    existing[0].Name = 'Acme Updated';
+    update existing[0];
+}`
+      }
+    ]
+  },
+  {
+    id:'lockrow',
+    match: msg => /UNABLE_TO_LOCK_ROW/i.test(msg) || /record.*lock/i.test(msg),
+    severity:'high',
+    icon:'🔒',
+    category:'DML Exception',
+    title:'Unable to Lock Row (Record Lock Conflict)',
+    cause:`Another transaction is already updating the same record at the same time. Salesforce locks records during DML to prevent corruption. Your transaction timed out waiting for the lock to be released.`,
+    kidExplain:`Imagine two students trying to erase and rewrite the same answer on a shared whiteboard at exactly the same time. They bump into each other! Salesforce says "Wait your turn" — but if waiting takes too long, it gives up. 🔒`,
+    fixes:[
+      {
+        title:'Reduce transaction scope to avoid lock contention',
+        detail:'Avoid updating the same parent record from many child triggers simultaneously. Aggregate updates in one place.',
+        code:`// Common cause: many triggers all updating the same parent Account
+// at the same time from different Contact inserts.
+
+// ✅ Solution 1: Use FOR UPDATE in SOQL to get the lock immediately
+List<Account> accs = [SELECT Id, Name FROM Account
+                       WHERE Id IN :accountIds FOR UPDATE];
+// now you hold the lock, others will wait
+
+// ✅ Solution 2: Move parent updates to a @future or Queueable job
+// so they don't compete with the triggering transaction
+@future
+public static void updateParentAsync(Set<Id> accountIds) {
+    List<Account> accs = [SELECT Id FROM Account WHERE Id IN :accountIds FOR UPDATE];
+    // update logic here
+    update accs;
+}`
+      }
+    ]
+  },
+  {
+    id:'nullpointer',
+    match: msg => /NullPointerException/i.test(msg) || /Attempt to de-reference a null object/i.test(msg),
+    severity:'high',
+    icon:'💀',
+    category:'Null Pointer',
+    title:'Null Pointer Exception — Accessed a Null Variable',
+    cause:`Your code tried to use a variable, object, or field that was null (empty / not yet assigned). This is like trying to open a bag that doesn't exist yet.`,
+    kidExplain:`Imagine trying to look inside a backpack that isn't there! You reach for it and grab thin air. In code, a "null" variable is like a backpack that was never packed — you can't open it until something is put in it. 🎒`,
+    fixes:[
+      {
+        title:'Add null checks before using objects or fields',
+        detail:'Always check if a variable is not null before calling methods or accessing fields on it.',
+        code:`// ❌ BAD — crashes if acc.BillingAddress is null
+String city = acc.BillingAddress.city.toUpperCase();
+
+// ✅ GOOD — check first
+if (acc.BillingAddress != null && acc.BillingAddress.city != null) {
+    String city = acc.BillingAddress.city.toUpperCase();
+}`
+      },
+      {
+        title:'Use SOQL results safely — check isEmpty() before .get(0)',
+        detail:'A common cause is calling .get(0) on an empty list returned by SOQL.',
+        code:`// ❌ BAD — crashes if no Account found
+Account acc = [SELECT Id FROM Account WHERE Name = 'X' LIMIT 1];
+// throws "List has no rows for assignment" if nothing matches
+
+// ✅ GOOD — safe pattern
+List<Account> results = [SELECT Id FROM Account WHERE Name = 'X' LIMIT 1];
+if (!results.isEmpty()) {
+    Account acc = results[0];
+    // safely use acc
+}`
+      },
+      {
+        title:'Use String.isBlank() instead of checking == null for strings',
+        detail:'isBlank() safely handles both null and empty strings.',
+        code:`// ❌ BAD
+if (acc.Phone != null && acc.Phone != '') { ... }
+
+// ✅ GOOD
+if (!String.isBlank(acc.Phone)) { ... }`
+      }
+    ]
+  },
+  {
+    id:'norows',
+    match: msg => /List has no rows for assignment/i.test(msg) || /no rows.*assignment/i.test(msg),
+    severity:'high',
+    icon:'📭',
+    category:'Query Exception',
+    title:'SOQL Returned No Rows — List Has No Rows for Assignment',
+    cause:`Your code used a SOQL query that assigns directly to a single SObject variable (not a List), but the query found no matching records. Salesforce throws an exception instead of returning null.`,
+    kidExplain:`You asked the librarian for "The Book of Dragons" and they came back empty-handed. But instead of saying "I couldn't find it", they fell over in shock! Always use a List so an empty result is fine. 📭`,
+    fixes:[
+      {
+        title:'Always assign SOQL results to a List, not a single SObject',
+        detail:'Query into a List<SObject> and check isEmpty() — never query directly into a single SObject variable.',
+        code:`// ❌ BAD — throws exception if no record found
+Account acc = [SELECT Id FROM Account WHERE Name = 'Missing' LIMIT 1];
+
+// ✅ GOOD — safe pattern
+List<Account> results = [SELECT Id, Name FROM Account WHERE Name = 'Missing' LIMIT 1];
+if (!results.isEmpty()) {
+    Account acc = results[0];
+    System.debug('Found: ' + acc.Name);
+} else {
+    System.debug('No account found');
+}`
+      }
+    ]
+  },
+  {
+    id:'dmlexception',
+    match: msg => /System\.DmlException/i.test(msg) || /DmlException/i.test(msg),
+    severity:'high',
+    icon:'✏️',
+    category:'DML Exception',
+    title:'DML Exception — Record Could Not Be Saved',
+    cause:`A DML operation (insert/update/delete/upsert) failed. This is a catch-all for data save failures — the specific sub-error (validation rule, required field, duplicate, etc.) is in the message detail.`,
+    kidExplain:`The code tried to write something in the notebook but something stopped it — maybe the pen ran out, a page was missing, or the teacher said "no". Look at the specific error message below to find out exactly why. ✏️`,
+    fixes:[
+      {
+        title:'Use Database.SaveResult to catch errors without stopping execution',
+        detail:'Use Database.insert/update/delete with allOrNone=false so one failing record doesn\'t crash everything.',
+        code:`// ✅ Handle DML errors gracefully
+List<Account> records = /* your records */;
+Database.SaveResult[] results = Database.insert(records, false); // false = partial save OK
+
+for (Integer i = 0; i < results.size(); i++) {
+    if (!results[i].isSuccess()) {
+        for (Database.Error err : results[i].getErrors()) {
+            System.debug('Record ' + i + ' failed:');
+            System.debug('  Status: ' + err.getStatusCode());
+            System.debug('  Message: ' + err.getMessage());
+            System.debug('  Fields: ' + err.getFields());
+        }
+    }
+}`
+      },
+      {
+        title:'Wrap DML in try/catch to handle exceptions gracefully',
+        detail:'Always wrap DML in try/catch in service classes so errors are handled, not just crash everything.',
+        code:`try {
+    insert myRecords;
+} catch (DmlException e) {
+    System.debug('DML failed: ' + e.getMessage());
+    // handle the error — log it, notify user, etc.
+    for (Integer i = 0; i < e.getNumDml(); i++) {
+        System.debug('Row ' + i + ': ' + e.getDmlMessage(i));
+    }
+}`
+      }
+    ]
+  },
+  {
+    id:'calloutexception',
+    match: msg => /CalloutException/i.test(msg) || /Callout failed/i.test(msg) || /Read timed out/i.test(msg) || /StatusCode=5/i.test(msg),
+    severity:'high',
+    icon:'📞',
+    category:'Callout / Integration',
+    title:'Callout Failed — External API Did Not Respond Correctly',
+    cause:`Your code made an HTTP callout to an external system but it failed — either the endpoint returned an error (4xx/5xx), timed out, or the connection was refused.`,
+    kidExplain:`You made a phone call but no one picked up, or the person on the other end said "Sorry, I can't help right now." The external app isn't responding the way Salesforce expected. 📞`,
+    fixes:[
+      {
+        title:'Check the HTTP status code and handle errors explicitly',
+        detail:'Always check the response status code and throw meaningful exceptions for non-200 responses.',
+        code:`HttpRequest req = new HttpRequest();
+req.setEndpoint('https://api.example.com/data');
+req.setMethod('GET');
+req.setTimeout(10000); // 10 second timeout
+
+HttpResponse res = new Http().send(req);
+
+if (res.getStatusCode() == 200) {
+    String body = res.getBody();
+    // process success
+} else if (res.getStatusCode() == 401) {
+    throw new CalloutException('Unauthorised — check credentials');
+} else if (res.getStatusCode() >= 500) {
+    throw new CalloutException('Server error: ' + res.getStatus() + ' — retry later');
+} else {
+    throw new CalloutException('Unexpected status: ' + res.getStatusCode());
+}`
+      },
+      {
+        title:'Implement retry logic with Platform Events or Queueable',
+        detail:'For transient failures, implement a retry mechanism rather than failing immediately.',
+        code:`// ✅ Retry with Queueable
+public class CalloutRetryJob implements Queueable, Database.AllowsCallouts {
+    private Integer retryCount;
+    private String recordId;
+
+    public CalloutRetryJob(String recordId, Integer retryCount) {
+        this.recordId = recordId;
+        this.retryCount = retryCount;
+    }
+
+    public void execute(QueueableContext ctx) {
+        try {
+            // attempt callout
+            makeCallout(recordId);
+        } catch (CalloutException e) {
+            if (retryCount < 3) {
+                System.enqueueJob(new CalloutRetryJob(recordId, retryCount + 1));
+            }
+        }
+    }
+}`
+      }
+    ]
+  },
+  {
+    id:'insufficientaccess',
+    match: msg => /INSUFFICIENT_ACCESS/i.test(msg) || /INSUFFICIENT_ACCESS_OR_READONLY/i.test(msg) || /insufficient privileges/i.test(msg),
+    severity:'high',
+    icon:'🔑',
+    category:'Security / Permissions',
+    title:'Insufficient Access — Missing Object or Field Permissions',
+    cause:`The running user (or the integration user) doesn't have permission to read, create, edit, or delete the record or field being accessed. This is a Salesforce profile/permission set issue.`,
+    kidExplain:`Imagine trying to open a door but you don't have the right key! The user running this code isn't allowed to touch that record or field. An admin needs to give them permission. 🔑`,
+    fixes:[
+      {
+        title:'Grant the required permissions in the user\'s Profile or Permission Set',
+        detail:'Go to Setup → Profiles (or Permission Sets) → Object Settings and enable the required CRUD permissions.',
+        code:`/* No code change needed — this is an admin configuration fix.
+   In Setup:
+   1. Go to Users → find the running user → their Profile
+   2. Go to Object Settings for the failing object
+   3. Enable: Read / Create / Edit / Delete as needed
+   4. Go to Field-Level Security for any failing fields
+   5. Enable Read Access (and Edit if needed)
+
+   Or create a Permission Set and assign it to the user. */`
+      },
+      {
+        title:'Use "with sharing" / "without sharing" correctly',
+        detail:'If the class needs to bypass record-level security intentionally, use "without sharing" — but only when appropriate.',
+        code:`// "with sharing" — respects record visibility (default, most secure)
+public with sharing class MyService { }
+
+// "without sharing" — ignores record sharing rules (use carefully!)
+public without sharing class MyAdminService { }
+
+// "inherited sharing" — inherits context from caller
+public inherited sharing class MyUtil { }`
+      }
+    ]
+  },
+  {
+    id:'stringtoolong',
+    match: msg => /STRING_TOO_LONG/i.test(msg) || /string.*too.*long/i.test(msg),
+    severity:'medium',
+    icon:'📏',
+    category:'DML Exception',
+    title:'String Too Long — Value Exceeds Field Length',
+    cause:`Your code tried to save a text value that is longer than the field\'s defined maximum length in Salesforce. For example, saving a 300-character string into a field that only allows 255 characters.`,
+    kidExplain:`You're trying to write a really long essay but the answer box on the form only has 10 lines. You need to either shorten your answer or ask for a bigger box! 📏`,
+    fixes:[
+      {
+        title:'Truncate the string before saving',
+        detail:'Use String.abbreviate() or substring() to cap the value at the field\'s maximum length.',
+        code:`String longValue = 'This is a very long description that might exceed the field limit...';
+
+// Option 1: Truncate with abbreviation (adds '...' at end)
+account.Description = longValue.abbreviate(255);
+
+// Option 2: Simple truncate
+account.Description = longValue.length() > 255
+    ? longValue.substring(0, 255)
+    : longValue;`
+      },
+      {
+        title:'Increase the field length in Setup',
+        detail:'Go to Setup → Object Manager → [Object] → Fields → [Field] → Edit → increase max length.',
+        code:`/* Admin fix: Setup → Object Manager → Account
+   → Fields & Relationships → Description → Edit
+   → Increase "Length" to accommodate longer values */`
+      }
+    ]
+  },
+  {
+    id:'trigger_recursion',
+    match: msg => /maximum trigger depth/i.test(msg) || /trigger.*recursion/i.test(msg) || /trigger depth exceeded/i.test(msg),
+    severity:'critical',
+    icon:'🔄',
+    category:'Trigger Recursion',
+    title:'Trigger Recursion — Trigger Calling Itself Repeatedly',
+    cause:`Your trigger fires, updates a record, which fires the trigger again, which updates a record, which fires the trigger again... This infinite loop causes Salesforce to stop execution after hitting the depth limit (16 levels).`,
+    kidExplain:`Imagine two students passing notes back and forth forever — Student A writes to B, B writes back to A, A writes back to B... The teacher eventually confiscates the notes and says "STOP!" 🔄`,
+    fixes:[
+      {
+        title:'Use a static boolean flag to prevent re-entry',
+        detail:'Set a static variable to true the first time the trigger runs, and skip execution if it\'s already true.',
+        code:`// TriggerHelper.cls — recursion guard
+public class TriggerHelper {
+    public static Boolean isRunning = false;
+}
+
+// AccountTrigger.trigger
+trigger AccountTrigger on Account (after update) {
+    if (TriggerHelper.isRunning) return;  // already running — skip!
+    TriggerHelper.isRunning = true;
+    try {
+        // your trigger logic here
+        AccountTriggerHandler handler = new AccountTriggerHandler();
+        handler.onAfterUpdate(Trigger.new, Trigger.oldMap);
+    } finally {
+        TriggerHelper.isRunning = false;  // always reset
+    }
+}`
+      }
+    ]
+  },
+  {
+    id:'entitydeleted',
+    match: msg => /ENTITY_IS_DELETED/i.test(msg),
+    severity:'medium',
+    icon:'🗑️',
+    category:'DML Exception',
+    title:'Entity Is Deleted — Record No Longer Exists',
+    cause:`Your code is trying to update, delete, or reference a Salesforce record that has already been deleted. This can happen in async contexts where the record was deleted between the time it was queried and the time DML runs.`,
+    kidExplain:`You wrote someone's name on your homework but by the time you handed it in, that person had already left the school! The record you're looking for was deleted before you could use it. 🗑️`,
+    fixes:[
+      {
+        title:'Re-query records just before DML to confirm they still exist',
+        detail:'In async jobs or complex flows, always re-query to ensure records weren\'t deleted.',
+        code:`// ✅ Re-query before update to confirm records exist
+Set<Id> recordIds = new Set<Id>{ id1, id2, id3 };
+List<Account> existing = [SELECT Id FROM Account WHERE Id IN :recordIds];
+// existing only contains records that still exist
+if (!existing.isEmpty()) {
+    for (Account a : existing) { a.Description = 'Updated'; }
+    update existing;
+}`
+      }
+    ]
+  },
+  {
+    id:'typemismatch',
+    match: msg => /TypeException/i.test(msg) || /Invalid.*conversion/i.test(msg) || /invalid.*type/i.test(msg),
+    severity:'medium',
+    icon:'🔢',
+    category:'Type Exception',
+    title:'Type Mismatch — Wrong Data Type Used',
+    cause:`Your code tried to convert or assign a value to an incompatible type. For example: converting a non-numeric String to Integer, or casting an SObject to the wrong type.`,
+    kidExplain:`You tried to put a square peg into a round hole! In code, every value has a type (text, number, date) and you can't mix them up without converting first. 🔢`,
+    fixes:[
+      {
+        title:'Use safe type conversion methods',
+        detail:'Always validate data before converting, and use try/catch around conversions that might fail.',
+        code:`// ❌ BAD — crashes if value is not a number
+Integer qty = Integer.valueOf('abc');  // TypeException!
+
+// ✅ GOOD — validate before converting
+String raw = 'abc';
+Integer qty;
+try {
+    qty = Integer.valueOf(raw);
+} catch (TypeException e) {
+    System.debug('Could not convert: ' + raw + ' — defaulting to 0');
+    qty = 0;
+}
+
+// For Date conversions
+try {
+    Date d = Date.valueOf('2024-13-45');  // invalid date
+} catch (TypeException e) {
+    System.debug('Invalid date format');
+}`
+      }
+    ]
+  },
+  // ── Catch-all ───────────────────────────────────────────────────
+  {
+    id:'generic',
+    match: msg => true,  // always matches as fallback
+    severity:'medium',
+    icon:'⚠️',
+    category:'Exception',
+    title:'Unhandled Exception',
+    cause:`An unexpected error occurred during execution. Check the full error message above for the specific exception class and details.`,
+    kidExplain:`Something unexpected happened — like a surprise test you didn't prepare for! Read the error message carefully to understand what went wrong. ⚠️`,
+    fixes:[
+      {
+        title:'Wrap code in try/catch blocks to handle exceptions',
+        detail:'Surround code that might fail with try/catch so you can handle errors gracefully.',
+        code:`try {
+    // your code here
+    insert myRecord;
+} catch (DmlException e) {
+    System.debug('DML Error: ' + e.getMessage());
+    throw e; // re-throw if you can't handle it here
+} catch (Exception e) {
+    // catch-all for unexpected errors
+    System.debug('Unexpected error: ' + e.getTypeName() + ': ' + e.getMessage());
+    System.debug('Stack trace: ' + e.getStackTraceString());
+}`
+      }
+    ]
+  }
+];
+
+function diagnoseError(errorMsg) {
+  // Find the first matching rule (fallback is the 'generic' catch-all)
+  return ERROR_KB.find(rule => rule.id !== 'generic' && rule.match(errorMsg))
+      || ERROR_KB.find(rule => rule.id === 'generic');
+}
+
+const SEV_CONFIG = {
+  critical: { bg:'#FFF0F0', border:'#EF5350', badge:'#C62828', label:'🔴 Critical' },
+  high:     { bg:'#FFF8F0', border:'#FF9800', badge:'#E65100', label:'🟠 High'     },
+  medium:   { bg:'#FFFDE7', border:'#FFD54F', badge:'#F57F17', label:'🟡 Medium'   },
+  low:      { bg:'#F1F8E9', border:'#AED581', badge:'#558B2F', label:'🟢 Low'      },
+};
+
+// ── Errors ──
+function renderErrors(p, d) {
+  if (!d.errors.length) {
+    p.innerHTML = ph('🚨','Errors & Diagnosis') + `<div class="pb"><div class="empty"><span class="ei">🎉</span><b>No errors found!</b><p style="margin-top:8px">The code ran without any problems — like a perfect score on a test! ✅</p></div></div>`;
+    return;
+  }
+
+  // Summary bar at the top
+  const critCount = d.errors.filter(e => {
+    const dx = diagnoseError(e.message); return dx.severity==='critical';
+  }).length;
+  const highCount = d.errors.filter(e => {
+    const dx = diagnoseError(e.message); return dx.severity==='high';
+  }).length;
+
+  const summaryBar = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#FFF0F0;border-bottom:2px solid #EF5350;align-items:center">
+      <span style="font-size:22px">🚨</span>
+      <div>
+        <div style="font-size:14px;font-weight:800;color:#B71C1C">${d.errors.length} Error${d.errors.length!==1?'s':''} Detected</div>
+        <div style="font-size:11px;color:#5A6B80;margin-top:2px">
+          ${critCount?`<span style="background:#C62828;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700;margin-right:6px">🔴 ${critCount} Critical</span>`:''}
+          ${highCount?`<span style="background:#E65100;color:#fff;border-radius:4px;padding:1px 7px;font-size:10px;font-weight:700">🟠 ${highCount} High</span>`:''}
+          <span style="margin-left:8px">Click each error card to expand the full diagnosis and fix guide</span>
+        </div>
+      </div>
+    </div>`;
+
+  const items = d.errors.map((e, idx) => {
+    const dx      = diagnoseError(e.message);
+    const sev     = SEV_CONFIG[dx.severity] || SEV_CONFIG.medium;
+    const isFatal = e.type === 'FATAL_ERROR';
+
+    // build fix accordions
+    const fixHTML = dx.fixes.map((fix, fi) => `
+      <div class="fix-item" id="fix-${idx}-${fi}">
+        <div class="fix-header" onclick="toggleFix('fix-${idx}-${fi}')">
+          <span class="fix-num">${fi+1}</span>
+          <span class="fix-title">✅ ${fix.title}</span>
+          <span class="fix-arr">▸</span>
+        </div>
+        <div class="fix-body" style="display:none">
+          <p class="fix-detail">${fix.detail}</p>
+          <div class="fix-code"><pre>${h(fix.code)}</pre></div>
+        </div>
+      </div>`).join('');
+
+    return `
+      <div class="err-card" style="--ec-bg:${sev.bg};--ec-border:${sev.border};" id="ec-${idx}">
+        <!-- Card header — always visible -->
+        <div class="ec-header" onclick="toggleErrCard(${idx})">
+          <span class="ec-icon">${dx.icon}</span>
+          <div class="ec-head-text">
+            <div class="ec-title">${dx.title}</div>
+            <div class="ec-meta">
+              <span class="ec-badge" style="background:${sev.badge}">${sev.label}</span>
+              <span class="ec-badge" style="background:#455A64">${dx.category}</span>
+              ${isFatal?'<span class="ec-badge" style="background:#880E4F">💥 Fatal — execution stopped</span>':''}
+              <span class="ec-time">⏱ ${e.time}</span>
+            </div>
+          </div>
+          <span class="ec-arr" id="ec-arr-${idx}">▸ Expand</span>
+        </div>
+
+        <!-- Raw error message — always visible -->
+        <div class="ec-raw">${h(e.message)}</div>
+
+        <!-- Expandable diagnosis body -->
+        <div class="ec-body" id="ec-body-${idx}" style="display:none">
+          <!-- Root cause -->
+          <div class="ec-section">
+            <div class="ec-section-title">🔎 Root Cause Analysis</div>
+            <div class="ec-section-body">${dx.cause}</div>
+          </div>
+
+          <!-- Kid explanation -->
+          <div class="ec-section ec-kid-section">
+            <div class="ec-section-title">🧒 Explained Like You're 5</div>
+            <div class="ec-section-body">${dx.kidExplain}</div>
+          </div>
+
+          <!-- Fix steps -->
+          <div class="ec-section">
+            <div class="ec-section-title">🛠️ How to Fix It — Step by Step</div>
+            <div class="fixes-wrap">${fixHTML}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  p.innerHTML = ph('🚨', `Errors & Diagnosis — ${d.errors.length} issue${d.errors.length!==1?'s':''} found`) +
+    `<div class="pb">${summaryBar}<div style="padding:12px;display:flex;flex-direction:column;gap:12px">${items}</div></div>`;
+}
+
+function toggleErrCard(idx) {
+  const body = document.getElementById('ec-body-' + idx);
+  const arr  = document.getElementById('ec-arr-' + idx);
+  const card = document.getElementById('ec-' + idx);
+  if (!body) return;
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  if (arr) arr.textContent = open ? '▾ Collapse' : '▸ Expand';
+  if (card) card.style.borderWidth = open ? '2px' : '1px';
+}
+
+function toggleFix(id) {
+  const item = document.getElementById(id);
+  if (!item) return;
+  const body = item.querySelector('.fix-body');
+  const arr  = item.querySelector('.fix-arr');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  if (arr) arr.textContent = open ? '▾' : '▸';
+  item.querySelector('.fix-header').style.background = open ? '#E8F5E9' : '';
+}
+
+// ── Debug ──
+function renderDebug(p, d) {
+  if (!d.debugs.length) { p.innerHTML = ph('💬','Debug Messages') + `<div class="pb">${empty('No System.debug() messages found')}</div>`; return; }
+  const fbar = `<div class="fbar">
+    <input id="dbQ" placeholder="🔍 Search messages..." oninput="filterDB()">
+    <select id="dbL" onchange="filterDB()">
+      <option value="">All Levels</option>
+      <option value="DEBUG">DEBUG</option>
+      <option value="INFO">INFO</option>
+      <option value="WARN">WARN</option>
+      <option value="ERROR">ERROR</option>
+    </select>
+    <span class="fcount" id="dbCnt">${d.debugs.length} messages</span>
+  </div>`;
+  const rows = d.debugs.map(dbg => `
+    <div class="dbrow" data-level="${dbg.level}" data-txt="${dbg.message.toLowerCase()}">
+      <div class="dbtime">${dbg.time}</div>
+      <div class="dblvl lv-${dbg.level}">${dbg.level}</div>
+      <div class="dbmsg">${h(dbg.message.slice(0,300))}${dbg.message.length>300?'…':''}</div>
+    </div>`).join('');
+  p.innerHTML = ph('💬',`Debug Messages — ${d.debugs.length} System.debug() calls`) + fbar + `<div class="pb" id="dbBody">${rows}</div>`;
+}
+
+function filterDB() {
+  const q = document.getElementById('dbQ').value.toLowerCase();
+  const l = document.getElementById('dbL').value;
+  let cnt = 0;
+  document.querySelectorAll('#dbBody .dbrow').forEach(r => {
+    const ok = (!l||r.dataset.level===l)&&(!q||r.dataset.txt.includes(q));
+    r.style.display = ok?'':'none';
+    if(ok) cnt++;
+  });
+  const el = document.getElementById('dbCnt');
+  if(el) el.textContent = cnt+' messages';
+}
+
+// ── Compare — full side-by-side rewrite ──
+function renderCompare(p) {
+  if (!parsedB) {
+    p.innerHTML = ph('⚖️','Compare Logs') + `<div class="pb">${empty('Go back and load a Log B file, then click ⚖️ Compare Logs')}</div>`;
+    return;
+  }
+  showCmpTab('overview');
+}
+
+function buildCmpShell(p, activeTab) {
+  const tabs = [
+    { id:'overview', label:'📊 Overview'   },
+    { id:'soql',     label:'🔍 SOQL'       },
+    { id:'dml',      label:'✏️ DML'        },
+    { id:'errors',   label:'🚨 Errors'     },
+    { id:'limits',   label:'⚠️ Gov Limits' },
+    { id:'timeline', label:'📋 Timeline'   },
+  ];
+  const tabBar = tabs.map(t =>
+    `<button class="cmp-tab${t.id===activeTab?' active':''}" onclick="showCmpTab('${t.id}',document.getElementById('tabPanel'))">${t.label}</button>`
+  ).join('');
+  return `
+    <div class="ph">
+      <span>⚖️</span>
+      <h3>Log Comparison — Side by Side</h3>
+      <span style="margin-left:auto;display:flex;gap:8px;align-items:center;font-size:11px;opacity:.8">
+        <span style="background:#E3F2FD;color:var(--sf-dark);border-radius:5px;padding:2px 9px;font-weight:700">A: ${fnA||'Log A'}</span>
+        <span>vs</span>
+        <span style="background:#F3E5F5;color:var(--purple);border-radius:5px;padding:2px 9px;font-weight:700">B: ${fnB||'Log B'}</span>
+      </span>
+    </div>
+    <div class="cmp-tabs">${tabBar}</div>`;
+}
+
+function showCmpTab(tab) {
+  const p = document.getElementById('tabPanel');
+  const a = parsedA, b = parsedB;
+  const msA = (a.totalNs/1e6).toFixed(1), msB = (b.totalNs/1e6).toFixed(1);
+
+  let body = '';
+
+  if (tab === 'overview') {
+    const metrics = [
+      { key:'Runtime (ms)',     va:msA,               vb:msB,               better:'lower', icon:'⏱️' },
+      { key:'SOQL Queries',     va:a.soqls.length,    vb:b.soqls.length,    better:'lower', icon:'🔍' },
+      { key:'DML Operations',   va:a.dmls.length,     vb:b.dmls.length,     better:'lower', icon:'✏️' },
+      { key:'Errors',           va:a.errors.length,   vb:b.errors.length,   better:'lower', icon:'🚨' },
+      { key:'Callouts',         va:a.callouts.length, vb:b.callouts.length, better:'lower', icon:'📞' },
+      { key:'Flow/Batch Events',va:a.flows.length,    vb:b.flows.length,    better:'any',   icon:'🌊' },
+      { key:'Debug Messages',   va:a.debugs.length,   vb:b.debugs.length,   better:'any',   icon:'💬' },
+      { key:'Total Events',     va:a.events.length,   vb:b.events.length,   better:'any',   icon:'📋' },
+    ];
+
+    let aWins=0, bWins=0;
+    const cards = metrics.map(m => {
+      const av = parseFloat(m.va), bv = parseFloat(m.vb);
+      let winnerCls = 'win-tie', winnerTxt = '= Tied';
+      if (m.better === 'lower' && av !== bv) {
+        if (av < bv) { winnerCls='win-a'; winnerTxt='✅ Log A better'; aWins++; }
+        else         { winnerCls='win-b'; winnerTxt='✅ Log B better'; bWins++; }
+      }
+      return `<div class="cmp-stat-card">
+        <div class="csc-metric">${m.icon} ${m.key}</div>
+        <div class="csc-vals">
+          <div class="csc-col a">
+            <div class="csc-val a-color">${m.va}</div>
+            <div class="csc-lbl a-color">Log A</div>
+          </div>
+          <div class="csc-col b">
+            <div class="csc-val b-color">${m.vb}</div>
+            <div class="csc-lbl b-color">Log B</div>
+          </div>
+        </div>
+        <div class="csc-winner ${winnerCls}">${winnerTxt}</div>
+      </div>`;
+    }).join('');
+
+    const overallWinner = aWins > bWins
+      ? `<b>Log A (${fnA||'Log A'})</b> wins with ${aWins} better metrics`
+      : bWins > aWins
+        ? `<b>Log B (${fnB||'Log B'})</b> wins with ${bWins} better metrics`
+        : `Both logs are equally matched (${aWins} each)`;
+
+    const kidMsg = aWins > bWins
+      ? `Log A used fewer resources — like finishing homework faster with fewer mistakes! Log A is the more efficient run. 🏆`
+      : bWins > aWins
+        ? `Log B used fewer resources — the code ran better the second time! Log B wins the efficiency race. 🏆`
+        : `Both logs performed about the same — like two students getting the same score on a test! 🤝`;
+
+    body = `
+      <div class="cmp-stat-grid">${cards}</div>
+      <div class="cmp-verdict">
+        <div class="vd-icon">🏆</div>
+        <div class="vd-text">
+          <div style="font-weight:800;font-size:14px;color:var(--sf-dark);margin-bottom:4px">Overall Result: ${overallWinner}</div>
+          <div style="font-size:12px;color:var(--muted)">🧒 <b>Kid's verdict:</b> ${kidMsg}</div>
+        </div>
+      </div>`;
+
+  } else if (tab === 'soql') {
+    body = buildSideBySide(
+      a.soqls, b.soqls,
+      s => `<span class="ci-label">${h(s.query)}</span>
+            <div class="ci-meta">
+              <span class="ci-badge">📄 ${s.rows} rows</span>
+              <span class="ci-badge">⏱ ${s.time}</span>
+              ${s.rows===0?'<span class="ci-badge" style="background:#FFF3E0;color:#BF360C">⚠️ 0 rows</span>':''}
+              ${s.rows>500?'<span class="ci-badge" style="background:#FFEBEE;color:#B71C1C">🔴 Large</span>':''}
+            </div>`,
+      s => `<span class="ci-label">${h(s.query)}</span>
+            <div class="ci-meta">
+              <span class="ci-badge">📄 ${s.rows} rows</span>
+              <span class="ci-badge">⏱ ${s.time}</span>
+              ${s.rows===0?'<span class="ci-badge" style="background:#FFF3E0;color:#BF360C">⚠️ 0 rows</span>':''}
+              ${s.rows>500?'<span class="ci-badge" style="background:#FFEBEE;color:#B71C1C">🔴 Large</span>':''}
+            </div>`,
+      'SOQL query', 'SOQL query'
+    );
+
+  } else if (tab === 'dml') {
+    body = buildSideBySide(
+      a.dmls, b.dmls,
+      d_ => `<span class="ci-label dml">${clean(d_.op)} on ${clean(d_.obj)} — ${clean(d_.rows)} row(s)</span>
+             <div class="ci-meta"><span class="ci-badge">${clean(d_.op)}</span><span class="ci-badge">${clean(d_.obj)}</span><span class="ci-badge">⏱ ${d_.time}</span></div>`,
+      d_ => `<span class="ci-label dml">${clean(d_.op)} on ${clean(d_.obj)} — ${clean(d_.rows)} row(s)</span>
+             <div class="ci-meta"><span class="ci-badge">${clean(d_.op)}</span><span class="ci-badge">${clean(d_.obj)}</span><span class="ci-badge">⏱ ${d_.time}</span></div>`,
+      'DML operation', 'DML operation'
+    );
+
+  } else if (tab === 'errors') {
+    body = buildSideBySide(
+      a.errors, b.errors,
+      e => `<span class="ci-label err">${h(e.message.slice(0,160))}${e.message.length>160?'…':''}</span>
+            <div class="ci-meta"><span class="ci-badge" style="background:#FFEBEE;color:#B71C1C">${e.type}</span><span class="ci-badge">⏱ ${e.time}</span></div>`,
+      e => `<span class="ci-label err">${h(e.message.slice(0,160))}${e.message.length>160?'…':''}</span>
+            <div class="ci-meta"><span class="ci-badge" style="background:#FFEBEE;color:#B71C1C">${e.type}</span><span class="ci-badge">⏱ ${e.time}</span></div>`,
+      'error', 'error'
+    );
+
+  } else if (tab === 'limits') {
+    // Build a unified list of all limit names across both logs
+    const allNames = [...new Set([
+      ...a.limits.map(l=>l.name),
+      ...b.limits.map(l=>l.name)
+    ])];
+    const aMap = Object.fromEntries(a.limits.map(l=>[l.name,l]));
+    const bMap = Object.fromEntries(b.limits.map(l=>[l.name,l]));
+
+    if (!allNames.length) {
+      body = `<div class="cmp-empty">No governor limit data found in either log.<br><span style="font-size:11px">Make sure the log level is set to FINE or higher in Salesforce to capture limit usage.</span></div>`;
+    } else {
+      const limRows = allNames.map(name => {
+        const la = aMap[name], lb = bMap[name];
+        const pctA = la ? Math.min(100, Math.round(la.used/la.total*100)) : null;
+        const pctB = lb ? Math.min(100, Math.round(lb.used/lb.total*100)) : null;
+        const barA = pctA !== null
+          ? `<div class="cmp-bar-wrap"><div class="cmp-bar-bg"><div class="cmp-bar-fill" style="width:${pctA}%;background:${pctA>=80?'#C62828':pctA>=50?'#F9A825':'#4CAF50'}"></div></div><span style="font-size:10px;font-family:monospace">${la.used}/${la.total} (${pctA}%)</span></div>`
+          : '<span style="color:#aaa;font-size:11px">—</span>';
+        const barB = pctB !== null
+          ? `<div class="cmp-bar-wrap"><div class="cmp-bar-bg"><div class="cmp-bar-fill" style="width:${pctB}%;background:${pctB>=80?'#C62828':pctB>=50?'#F9A825':'#4CAF50'}"></div></div><span style="font-size:10px;font-family:monospace">${lb.used}/${lb.total} (${pctB}%)</span></div>`
+          : '<span style="color:#aaa;font-size:11px">—</span>';
+        // winner badge
+        let wbadge = '';
+        if (pctA !== null && pctB !== null && pctA !== pctB) {
+          wbadge = pctA < pctB
+            ? `<span style="background:#E3F2FD;color:var(--sf-dark);border-radius:4px;padding:1px 7px;font-size:9px;font-weight:700">A lower ✅</span>`
+            : `<span style="background:#F3E5F5;color:var(--purple);border-radius:4px;padding:1px 7px;font-size:9px;font-weight:700">B lower ✅</span>`;
+        }
+        return `<tr>
+          <td style="font-size:11px;font-weight:600;color:var(--sf-dark);max-width:160px">${name}</td>
+          <td>${barA}</td>
+          <td>${barB}</td>
+          <td>${wbadge}</td>
+        </tr>`;
+      }).join('');
+
+      body = `<div style="padding:12px;overflow:auto">
+        <table class="cmp-limits-table">
+          <tr>
+            <th>Limit</th>
+            <th style="color:#7EC8E3">Log A — ${fnA||'Log A'}</th>
+            <th style="color:#CE93D8">Log B — ${fnB||'Log B'}</th>
+            <th>Winner</th>
+          </tr>
+          ${limRows}
+        </table>
+      </div>`;
+    }
+
+  } else if (tab === 'timeline') {
+    // Show event type frequency breakdown side-by-side
+    const countByType = (events) => {
+      const m = {};
+      events.forEach(e => { const c = catOf(e.type); m[c] = (m[c]||0) + 1; });
+      return m;
+    };
+    const cA = countByType(a.events), cB = countByType(b.events);
+    const cats = [...new Set([...Object.keys(cA), ...Object.keys(cB)])].sort();
+    const CLRS2 = {debug:'evt-debug',soql:'evt-soql',dml:'evt-dml',error:'evt-error',
+      code:'evt-code',flow:'evt-flow',limit:'evt-limit',trigger:'evt-trigger',
+      callout:'evt-callout',batch:'evt-batch',other:'evt-other'};
+
+    const freqRows = cats.map(cat => {
+      const va = cA[cat]||0, vb = cB[cat]||0;
+      const winner = va < vb ? 'A' : vb < va ? 'B' : 'tie';
+      return `<tr>
+        <td><span class="evt-tag ${CLRS2[cat]||'evt-other'}" style="font-size:10px">${cat.toUpperCase()}</span></td>
+        <td style="text-align:center;font-weight:700;color:var(--sf-dark)">${va}${winner==='A'?' ✅':''}</td>
+        <td style="text-align:center;font-weight:700;color:var(--purple)">${vb}${winner==='B'?' ✅':''}</td>
+      </tr>`;
+    }).join('');
+
+    // Recent events side-by-side (last 40 each)
+    const tl = buildSideBySide(
+      a.events.slice(0,60), b.events.slice(0,60),
+      ev => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+               <span class="evt-tag ${CLRS2[catOf(ev.type)]||'evt-other'}" style="font-size:9px">${ev.type.replace(/_/g,' ')}</span>
+               <span style="font-size:9px;color:var(--muted);font-family:monospace">${ev.time}</span>
+             </div>
+             <div style="font-size:11px;color:var(--text);overflow-wrap:break-word">${h(ev.detail.slice(0,80))}${ev.detail.length>80?'…':''}</div>`,
+      ev => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+               <span class="evt-tag ${CLRS2[catOf(ev.type)]||'evt-other'}" style="font-size:9px">${ev.type.replace(/_/g,' ')}</span>
+               <span style="font-size:9px;color:var(--muted);font-family:monospace">${ev.time}</span>
+             </div>
+             <div style="font-size:11px;color:var(--text);overflow-wrap:break-word">${h(ev.detail.slice(0,80))}${ev.detail.length>80?'…':''}</div>`,
+      'event', 'event', false /* no header — already inside shell */
+    );
+
+    body = `
+      <div style="padding:12px 14px;border-bottom:2px solid var(--border)">
+        <div style="font-size:12px;font-weight:700;color:var(--sf-dark);margin-bottom:8px">📊 Event Type Frequency</div>
+        <table class="cmp-limits-table" style="width:auto">
+          <tr>
+            <th>Event Category</th>
+            <th style="color:#7EC8E3">Log A count</th>
+            <th style="color:#CE93D8">Log B count</th>
+          </tr>
+          ${freqRows}
+        </table>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--sf-dark);padding:10px 14px 4px">
+        📋 Event Timeline (first 60 events each)
+      </div>
+      ${tl}`;
+
+  } else if (tab === 'callouts') {
+    body = buildSideBySide(
+      a.callouts, b.callouts,
+      c_ => `<span class="ci-label">${h(c_.method||'')} ${h(c_.url||'')}</span>
+             <div class="ci-meta"><span class="ci-badge">${c_.method||'HTTP'}</span><span class="ci-badge">⏱ ${c_.time||''}</span><span class="ci-badge">${c_.status||''}</span></div>`,
+      c_ => `<span class="ci-label">${h(c_.method||'')} ${h(c_.url||'')}</span>
+             <div class="ci-meta"><span class="ci-badge">${c_.method||'HTTP'}</span><span class="ci-badge">⏱ ${c_.time||''}</span><span class="ci-badge">${c_.status||''}</span></div>`,
+      'callout'
+    );
+
+  } else if (tab === 'flows') {
+    body = buildSideBySide(
+      a.flows, b.flows,
+      f => `<span class="ci-label">${h(f.type||'')} — ${h(f.detail||'')}</span>
+            <div class="ci-meta"><span class="ci-badge">${f.type||'FLOW'}</span><span class="ci-badge">${f.time||''}</span></div>`,
+      f => `<span class="ci-label">${h(f.type||'')} — ${h(f.detail||'')}</span>
+            <div class="ci-meta"><span class="ci-badge">${f.type||'FLOW'}</span><span class="ci-badge">${f.time||''}</span></div>`,
+      'flow/batch event'
+    );
+
+  } else if (tab === 'debug') {
+    body = buildSideBySide(
+      a.debugs, b.debugs,
+      dg => `<span class="ci-label">${h(dg.message||dg.detail||'')}</span>
+             <div class="ci-meta"><span class="ci-badge">${dg.level||'DEBUG'}</span><span class="ci-badge">${dg.time||''}</span></div>`,
+      dg => `<span class="ci-label">${h(dg.message||dg.detail||'')}</span>
+             <div class="ci-meta"><span class="ci-badge">${dg.level||'DEBUG'}</span><span class="ci-badge">${dg.time||''}</span></div>`,
+      'debug message'
+    );
+  }
+
+  p.innerHTML = `<div class="pb" style="max-height:680px;overflow:auto">${body}</div>`;
+}
+
+/* Helper: renders a two-pane side-by-side for any array */
+function buildSideBySide(itemsA, itemsB, renderA, renderB, singular, _unused, skipHeader) {
+  const paneA = itemsA.length
+    ? itemsA.map((it,i) => `<div class="cmp-item"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">#${i+1}</div>${renderA(it)}</div>`).join('')
+    : `<div class="cmp-empty">No ${singular}s in Log A</div>`;
+  const paneB = itemsB.length
+    ? itemsB.map((it,i) => `<div class="cmp-item"><div style="font-size:9px;color:var(--muted);margin-bottom:3px">#${i+1}</div>${renderB(it)}</div>`).join('')
+    : `<div class="cmp-empty">No ${singular}s in Log B</div>`;
+
+  const diffBadge = itemsA.length !== itemsB.length
+    ? `<span style="background:#FFF3E0;color:#BF360C;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:8px">
+         Δ ${Math.abs(itemsA.length - itemsB.length)} ${itemsA.length>itemsB.length?'more in A':'more in B'}
+       </span>`
+    : `<span style="background:#E8F5E9;color:#1B5E20;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700;margin-left:8px">= Same count</span>`;
+
+  return `<div class="cmp-side">
+    <div class="cmp-pane">
+      <div class="cmp-pane-hdr a">
+        📄 Log A — ${fnA||'Log A'}
+        <span style="font-size:10px;background:rgba(0,0,0,0.1);border-radius:4px;padding:1px 7px;margin-left:auto">${itemsA.length}</span>
+        ${diffBadge}
+      </div>
+      <div class="cmp-pane-body">${paneA}</div>
+    </div>
+    <div class="cmp-pane">
+      <div class="cmp-pane-hdr b">
+        📄 Log B — ${fnB||'Log B'}
+        <span style="font-size:10px;background:rgba(0,0,0,0.1);border-radius:4px;padding:1px 7px;margin-left:auto">${itemsB.length}</span>
+      </div>
+      <div class="cmp-pane-body">${paneB}</div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// REPORT EXPORT
+// ════════════════════════════════════════════════════════
+function showReportModal() {
+  document.getElementById('reportOverlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('reportOverlay').classList.remove('show');
+}
+function exportReport() {
+  const cust    = document.getElementById('rptCustomer').value || 'Customer';
+  const analyst = document.getElementById('rptAnalyst').value  || 'Analyst';
+  const notes   = document.getElementById('rptNotes').value;
+  const d = parsedA;
+  if (!d) return;
+
+  const ms = (d.totalNs/1e6).toFixed(1);
+  const now = new Date().toLocaleDateString('en-AU',{year:'numeric',month:'long',day:'numeric'});
+
+  const soqlRows = d.soqls.map((s,i) =>
+    `<tr><td>#${i+1}</td><td><code>${hRpt(s.query)}</code></td><td>${s.rows}</td><td>${s.time}</td></tr>`).join('');
+  const dmlRows = d.dmls.map((d_,i) =>
+    `<tr><td>#${i+1}</td><td>${clean(d_.op)}</td><td>${clean(d_.obj)}</td><td>${clean(d_.rows)}</td><td>${d_.time}</td></tr>`).join('');
+  const errRows = d.errors.map(e =>
+    `<tr class="${e.type==='FATAL_ERROR'?'fatal':'exc'}"><td>${e.time}</td><td>${e.type}</td><td>${hRpt(e.message.slice(0,300))}</td></tr>`).join('');
+  const limRows = d.limits.map(l => {
+    const pct=Math.min(100,Math.round(l.used/l.total*100));
+    const col=pct>=80?'#C62828':pct>=50?'#F57F17':'#1B5E20';
+    return `<tr><td>${l.name}</td><td>${l.used}</td><td>${l.total}</td>
+      <td><div style="background:#eee;border-radius:4px;height:10px;width:100px;display:inline-block;vertical-align:middle">
+        <div style="background:${col};height:100%;width:${pct}%;border-radius:4px"></div></div> ${pct}%</td></tr>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>Apex Log Report — ${hRpt(cust)}</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F4F6F9;color:#1A2332;margin:0;padding:0}
+.cover{background:linear-gradient(135deg,#032D60,#00A1E0);color:#fff;padding:48px;text-align:center}
+.cover h1{font-size:32px;margin-bottom:8px}.cover p{opacity:.8;font-size:14px}
+.cover .badge{display:inline-block;background:#fff2;border:1px solid #fff3;border-radius:20px;padding:4px 16px;font-size:12px;margin:4px}
+.section{background:#fff;border-radius:12px;margin:20px 40px;padding:24px;box-shadow:0 2px 8px #0001;border:1px solid #DDE3EC}
+.section h2{color:#032D60;font-size:17px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #E8EDF5}
+.stat-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.stat{background:#F4F6F9;border-radius:10px;padding:14px 20px;min-width:120px;text-align:center;border-left:4px solid #00A1E0}
+.stat.danger{border-left-color:#C62828}.stat.warn{border-left-color:#F57F17}.stat.good{border-left-color:#1B5E20}
+.stat-v{font-size:26px;font-weight:800;color:#032D60}.stat-l{font-size:10px;color:#5A6B80;text-transform:uppercase;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#032D60;color:#fff;padding:8px 12px;text-align:left}
+td{padding:7px 12px;border-bottom:1px solid #EEF2F7}tr:nth-child(even)td{background:#FAFBFF}
+code{font-family:monospace;font-size:11px;background:#F4F6F9;padding:2px 6px;border-radius:4px;word-break:break-all}
+.fatal td{background:#FFF5F5;color:#C62828}.exc td{background:#FFF8F0}
+.kid-box{background:#FFFDE7;border:1.5px solid #FFD54F;border-radius:10px;padding:14px;margin-bottom:14px;font-size:13px;line-height:1.7}
+.kid-box b{color:#E65100}
+.notes-box{background:#E8F4FD;border:1px solid #90CAF9;border-radius:10px;padding:16px;font-size:13px;line-height:1.65;white-space:pre-wrap}
+.footer{text-align:center;padding:24px;font-size:11px;color:#5A6B80}
+@media print{.section{break-inside:avoid}}
+</style></head><body>
+<div class="cover">
+  <div style="font-size:48px;margin-bottom:12px">☁️</div>
+  <h1>Apex Debug Log Analysis</h1>
+  <p style="font-size:18px;margin-bottom:8px">${hRpt(cust)}</p>
+  <p>Prepared by: <b>${hRpt(analyst)}</b> &nbsp;|&nbsp; ${now}</p>
+  <br>
+  <span class="badge">📄 ${hRpt(fnA||'debug.log')}</span>
+  <span class="badge">⏱️ ${ms}ms runtime</span>
+  <span class="badge">${d.errors.length>0?'🚨 '+d.errors.length+' Errors':'✅ No Errors'}</span>
+</div>
+
+${notes?`<div class="section"><h2>📝 Analyst Notes</h2><div class="notes-box">${hRpt(notes)}</div></div>`:''}
+
+<div class="section">
+  <h2>🧒 What Happened? (Plain English)</h2>
+  <div class="kid-box">${document.getElementById('kidText').innerHTML}</div>
+</div>
+
+<div class="section">
+  <h2>📊 Summary Statistics</h2>
+  <div class="stat-row">
+    <div class="stat ${parseFloat(ms)>2000?'danger':parseFloat(ms)>500?'warn':'good'}"><div class="stat-v">${ms}ms</div><div class="stat-l">Runtime</div></div>
+    <div class="stat ${d.soqls.length>50?'danger':d.soqls.length>20?'warn':'good'}"><div class="stat-v">${d.soqls.length}</div><div class="stat-l">SOQL Queries</div></div>
+    <div class="stat ${d.dmls.length>100?'danger':d.dmls.length>50?'warn':'good'}"><div class="stat-v">${d.dmls.length}</div><div class="stat-l">DML Ops</div></div>
+    <div class="stat ${d.errors.length?'danger':'good'}"><div class="stat-v">${d.errors.length}</div><div class="stat-l">Errors</div></div>
+    <div class="stat"><div class="stat-v">${d.callouts.length}</div><div class="stat-l">Callouts</div></div>
+    <div class="stat"><div class="stat-v">${d.debugs.length}</div><div class="stat-l">Debug Msgs</div></div>
+  </div>
+</div>
+
+${d.limits.length?`<div class="section"><h2>⚠️ Governor Limits Usage</h2><table><tr><th>Limit</th><th>Used</th><th>Total</th><th>Usage</th></tr>${limRows}</table></div>`:''}
+${d.errors.length?`<div class="section"><h2>🚨 Errors & Exceptions</h2><table><tr><th>Time</th><th>Type</th><th>Message</th></tr>${errRows}</table></div>`:''}
+${d.soqls.length?`<div class="section"><h2>🔍 SOQL Queries</h2><table><tr><th>#</th><th>Query</th><th>Rows</th><th>Time</th></tr>${soqlRows}</table></div>`:''}
+${d.dmls.length?`<div class="section"><h2>✏️ DML Operations</h2><table><tr><th>#</th><th>Operation</th><th>Object</th><th>Rows</th><th>Time</th></tr>${dmlRows}</table></div>`:''}
+
+<div class="footer">Generated by Apex Debug Log Explorer &nbsp;|&nbsp; ${now} &nbsp;|&nbsp; ${hRpt(analyst)} &nbsp;|&nbsp; 🔒 Fully Offline</div>
+</body></html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Apex_Report_${(cust||'log').replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.html`;
+  a.click();
+  closeModal();
+}
+
+// ════════════════════════════════════════════════════════
+// SAMPLE LOGS
+// ════════════════════════════════════════════════════════
+function loadSample(which) {
+  const sampleA = `09:15:01.0 (500000)|EXECUTION_STARTED
+09:15:01.1 (600000)|CODE_UNIT_STARTED|[EXTERNAL]|01qXX0001|AccountTrigger on Account trigger event BeforeInsert|Account
+09:15:01.2 (700000)|SOQL_EXECUTE_BEGIN|[12]|Aggregations:0|SELECT Id, Name, Phone FROM Account WHERE Name LIKE '%Acme%' LIMIT 50
+09:15:01.3 (800000)|SOQL_EXECUTE_END|[12]|Rows:8
+09:15:01.4 (900000)|USER_DEBUG|[15]|DEBUG|Found 8 existing Acme accounts
+09:15:01.5 (1000000)|SOQL_EXECUTE_BEGIN|[20]|Aggregations:0|SELECT Id, Email, AccountId FROM Contact WHERE AccountId IN :accIds
+09:15:01.6 (1100000)|SOQL_EXECUTE_END|[20]|Rows:24
+09:15:01.7 (1200000)|USER_DEBUG|[25]|INFO|Processing 24 contacts for update
+09:15:01.8 (1300000)|DML_BEGIN|[30]|Insert|Account|5
+09:15:01.9 (1400000)|DML_END|[30]
+09:15:02.0 (1500000)|USER_DEBUG|[35]|DEBUG|5 new accounts created successfully
+09:15:02.1 (1600000)|DML_BEGIN|[40]|Update|Contact|24
+09:15:02.2 (1700000)|DML_END|[40]
+09:15:02.3 (1800000)|CALLOUT_REQUEST|[45]|Endpoint=https://api.example.com/notify|Method=POST
+09:15:02.5 (2000000)|CALLOUT_RESPONSE|[45]|StatusCode=200|Body={"status":"ok"}
+09:15:02.6 (2100000)|SOQL_EXECUTE_BEGIN|[50]|Aggregations:0|SELECT Id FROM Task WHERE WhatId IN :newIds LIMIT 100
+09:15:02.7 (2200000)|SOQL_EXECUTE_END|[50]|Rows:0
+09:15:02.8 (2300000)|USER_DEBUG|[55]|WARN|No tasks found — creating welcome tasks now
+09:15:02.9 (2400000)|DML_BEGIN|[60]|Insert|Task|5
+09:15:03.0 (2500000)|DML_END|[60]
+09:15:03.1 (2600000)|EXCEPTION_THROWN|[65]|System.DmlException: Insert failed. First exception on row 2; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Phone number is required: []
+09:15:03.2 (2700000)|USER_DEBUG|[70]|ERROR|Caught validation exception — handled gracefully
+09:15:03.3 (2800000)|FLOW_START_INTERVIEWS|[75]|WelcomeFlow
+09:15:03.4 (2900000)|FLOW_ELEMENT_BEGIN|[75]|WelcomeFlow|Send_Welcome_Email
+09:15:03.5 (3000000)|FLOW_ELEMENT_END|[75]|WelcomeFlow|Send_Welcome_Email
+09:15:03.6 (3100000)|CODE_UNIT_FINISHED|[EXTERNAL]|AccountTrigger
+09:15:03.6 (3150000)|LIMIT_USAGE_FOR_NS|(default)|
+Number of SOQL queries: 3 out of 100
+Number of DML statements: 3 out of 150
+Number of DML rows: 34 out of 10000
+Maximum CPU time: 680 out of 10000
+Maximum heap size: 1048576 out of 6000000
+Number of callouts: 1 out of 100
+09:15:03.7 (3200000)|EXECUTION_FINISHED`;
+
+  const sampleB = `10:30:00.0 (100000)|EXECUTION_STARTED
+10:30:00.1 (200000)|CODE_UNIT_STARTED|[EXTERNAL]|AccountBatch execute|Batch
+10:30:00.2 (300000)|BATCH_EXECUTE_BEGIN|[5]|AccountCleanup
+10:30:00.3 (400000)|SOQL_EXECUTE_BEGIN|[10]|Aggregations:0|SELECT Id, Name FROM Account WHERE CreatedDate = LAST_N_DAYS:30
+10:30:00.5 (600000)|SOQL_EXECUTE_END|[10]|Rows:150
+10:30:00.6 (700000)|USER_DEBUG|[15]|INFO|Batch processing 150 accounts
+10:30:00.7 (800000)|SOQL_EXECUTE_BEGIN|[20]|Aggregations:0|SELECT Id, AccountId FROM Contact WHERE AccountId IN :accIds
+10:30:00.9 (1000000)|SOQL_EXECUTE_END|[20]|Rows:420
+10:30:01.0 (1100000)|DML_BEGIN|[25]|Update|Account|150
+10:30:01.2 (1300000)|DML_END|[25]
+10:30:01.3 (1400000)|USER_DEBUG|[30]|DEBUG|150 accounts updated in batch
+10:30:01.4 (1500000)|CALLOUT_REQUEST|[35]|Endpoint=https://external-erp.com/sync|Method=PUT
+10:30:01.6 (1700000)|CALLOUT_RESPONSE|[35]|StatusCode=500|Body=Internal Server Error
+10:30:01.7 (1800000)|EXCEPTION_THROWN|[40]|CalloutException: Received HTTP response code 500 when calling endpoint
+10:30:01.8 (1900000)|FATAL_ERROR|[45]|System.CalloutException: Callout failed — ERP not responding
+10:30:01.9 (2000000)|BATCH_EXECUTE_BEGIN|[50]|AccountCleanup chunk 2
+10:30:02.0 (2100000)|SOQL_EXECUTE_BEGIN|[55]|Aggregations:0|SELECT Id FROM Opportunity WHERE AccountId IN :failedIds AND IsClosed = false
+10:30:02.1 (2200000)|SOQL_EXECUTE_END|[55]|Rows:0
+10:30:02.2 (2300000)|CODE_UNIT_FINISHED|[EXTERNAL]|AccountBatch
+10:30:02.2 (2350000)|LIMIT_USAGE_FOR_NS|(default)|
+Number of SOQL queries: 3 out of 100
+Number of DML statements: 1 out of 150
+Number of DML rows: 150 out of 10000
+Maximum CPU time: 1850 out of 10000
+Maximum heap size: 3145728 out of 6000000
+Number of callouts: 1 out of 100
+10:30:02.3 (2400000)|EXECUTION_FINISHED`;
+
+  if (which==='A') { rawA=sampleA; fnA='sample_trigger.log'; markLoaded('A','sample_trigger.log'); }
+  else             { rawB=sampleB; fnB='sample_batch.log';   markLoaded('B','sample_batch.log'); setMode('compare'); }
+}
+
+// ════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════
+function h(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+function hRpt(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+function ph(icon,title){ return `<div class="ph"><span>${icon}</span><h3>${title}</h3></div>` }
+function empty(msg){ return `<div class="empty"><span class="ei">📭</span><b>${msg}</b></div>` }
+</script>
+</body>
+</html>
